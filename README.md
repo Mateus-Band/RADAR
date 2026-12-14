@@ -1,4 +1,5 @@
-# Catalogação Gabinete PC-CE
+# RADAR
+### Registro Administrativo de Despachos, Andamentos e Responsáveis.
 
 Aplicação web interna (100% na rede local da Polícia Civil do Ceará — PCCE/GABDG, compatível com **Windows Nativo** e **Linux Nativo**) para catalogar PDFs de processos administrativos vindos do **Suite**, detectar processos semelhantes e atualizações de NUP, apoiar a distribuição entre analistas e administradores e dar controle completo de prazos, despachos externos e urgências.
 
