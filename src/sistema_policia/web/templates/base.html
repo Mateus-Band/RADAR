@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}RADAR — Gabinete PC-CE{% endblock %}</title>
   <link rel="icon" type="image/png" href="/static/brasao-ceara.png">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v={{ asset_version }}">
 </head>
 <body{% if usuario %} data-csrf="{{ csrf_token }}"{% endif %}>
   <header class="topbar">
@@ -154,7 +154,7 @@
     </div>
   </div>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v={{ asset_version }}"></script>
   {% endif %}
 </body>
 </html>

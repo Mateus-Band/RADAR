@@ -75,6 +75,7 @@ a:hover {
   border-bottom: 4px solid var(--gold);
 }
 
+a.topbar-brand,
 .topbar-brand {
   display: flex;
   align-items: center;
@@ -83,12 +84,13 @@ a:hover {
   font-size: 16px;
   letter-spacing: 0.2px;
   white-space: nowrap;
-  color: #fff;
+  color: #ffffff;
   text-decoration: none;
 }
 
+a.topbar-brand:hover,
 .topbar-brand:hover {
-  color: #fff;
+  color: #ffffff;
   text-decoration: none;
 }
 
@@ -106,6 +108,7 @@ a:hover {
 }
 
 .topbar-brand-name {
+  color: #ffffff;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.14em;

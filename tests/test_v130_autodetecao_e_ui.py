@@ -321,6 +321,8 @@ def test_identidade_visual_radar(settings_tmp: Settings):
         assert "<title>Painel do Gabinete — RADAR</title>" in painel_html
         assert "Busca Rápida no RADAR" in painel_html
         assert 'class="topbar-brand-name">RADAR<' in painel_html
+        assert "/static/styles.css?v=" in painel_html
+        assert "/static/app.js?v=" in painel_html
         assert "Catalogação Gabinete PC-CE" not in painel_html
 
         css = client.get("/static/styles.css").text

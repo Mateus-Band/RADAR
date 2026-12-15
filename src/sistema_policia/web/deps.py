@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import sqlite3
 from datetime import date
@@ -29,6 +30,18 @@ COOKIE_ADMIN_EDIT = "pcce_admin_edit"
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+
+def _calcular_asset_version() -> str:
+    """Gera hash curto do CSS/JS estáticos para invalidar cache do navegador a cada atualização."""
+    h = hashlib.sha256()
+    for nome in ("styles.css", "app.js"):
+        arq = STATIC_DIR / nome
+        if arq.is_file():
+            h.update(arq.read_bytes())
+    return h.hexdigest()[:10]
+
+
+ASSET_VERSION = _calcular_asset_version()
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 
@@ -215,6 +228,7 @@ def render(
         "origem_tipo_labels": ORIGEM_TIPO_LABELS,
         "papel_labels": PAPEL_LABELS,
         "hoje": hoje_iso(),
+        "asset_version": ASSET_VERSION,
     }
     if context:
         ctx.update(context)
