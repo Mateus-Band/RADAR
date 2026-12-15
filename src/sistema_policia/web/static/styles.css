@@ -83,6 +83,13 @@ a:hover {
   font-size: 16px;
   letter-spacing: 0.2px;
   white-space: nowrap;
+  color: #fff;
+  text-decoration: none;
+}
+
+.topbar-brand:hover {
+  color: #fff;
+  text-decoration: none;
 }
 
 .topbar-crest {
@@ -93,11 +100,25 @@ a:hover {
   flex-shrink: 0;
 }
 
+.topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar-brand-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+}
+
 .topbar-brand small {
   display: block;
-  font-weight: 400;
+  font-weight: 500;
   font-size: 11px;
-  color: #e8f5ec;
+  letter-spacing: 0.03em;
+  color: #e2f3e8;
+  margin-top: 2px;
 }
 
 .nav-links {
@@ -554,8 +575,55 @@ textarea {
 }
 
 .login-wrapper {
-  max-width: 420px;
-  margin: 64px auto;
+  max-width: 440px;
+  margin: 54px auto;
+}
+
+.login-card {
+  border-top: 4px solid var(--gold);
+  padding: 26px 24px 24px;
+  box-shadow: 0 10px 28px rgba(20, 80, 38, 0.08);
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.login-crest {
+  height: 58px;
+  width: auto;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.login-brand-name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--navy-dark);
+  line-height: 1.1;
+}
+
+.login-brand-divider {
+  width: 48px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 999px;
+  margin: 8px auto 10px;
+}
+
+.login-brand-sub {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.login-brand-org {
+  margin: 0;
 }
 
 .muted {

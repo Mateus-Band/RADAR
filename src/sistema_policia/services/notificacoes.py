@@ -70,7 +70,7 @@ def enviar_email_smtp(settings: Settings, destinatario: str, assunto: str, corpo
 
     msg = EmailMessage()
     msg["Subject"] = assunto
-    msg["From"] = settings.smtp_from or settings.smtp_user or "gabinete-suite@pcce.local"
+    msg["From"] = settings.smtp_from or settings.smtp_user or "radar-gabinete@pcce.local"
     msg["To"] = destinatario
     msg.set_content(corpo)
 
@@ -228,7 +228,7 @@ def criar_notificacao(
         if dest_email:
             t = threading.Thread(
                 target=enviar_email_smtp,
-                args=(settings, dest_email, f"[PCCE-GABDG] {titulo}", mensagem),
+                args=(settings, dest_email, f"[RADAR PC-CE] {titulo}", mensagem),
                 daemon=True,
             )
             t.start()

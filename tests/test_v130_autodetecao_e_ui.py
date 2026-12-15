@@ -304,3 +304,25 @@ def test_sugestoes_setor_etiquetas_preview_lote_override_unitario_e_estilo(setti
         js = client_ana.get("/static/app.js").text
         assert "iniciarSegmentedToggles" in js
         assert "origem_tipo_sugerido" in js
+
+
+def test_identidade_visual_radar(settings_tmp: Settings):
+    app = create_app(settings_tmp)
+    with TestClient(app) as client:
+        login_html = client.get("/login").text
+        assert "<title>Acesso Restrito — RADAR</title>" in login_html
+        assert "RADAR" in login_html
+        assert "Registro Administrativo de Despachos, Andamentos e Responsáveis" in login_html
+        assert "Entrar no RADAR" in login_html
+        assert "Catalogação Gabinete PC-CE" not in login_html
+
+        _login(client, "chefe", "chefe_password_123")
+        painel_html = client.get("/painel").text
+        assert "<title>Painel do Gabinete — RADAR</title>" in painel_html
+        assert "Busca Rápida no RADAR" in painel_html
+        assert 'class="topbar-brand-name">RADAR<' in painel_html
+        assert "Catalogação Gabinete PC-CE" not in painel_html
+
+        css = client.get("/static/styles.css").text
+        assert ".login-card" in css
+        assert ".topbar-brand-name" in css

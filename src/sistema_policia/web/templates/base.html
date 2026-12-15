@@ -3,16 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Catalogação Gabinete PC-CE{% endblock %}</title>
+  <title>{% block title %}RADAR — Gabinete PC-CE{% endblock %}</title>
   <link rel="icon" type="image/png" href="/static/brasao-ceara.png">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body{% if usuario %} data-csrf="{{ csrf_token }}"{% endif %}>
   <header class="topbar">
-    <div class="topbar-brand">
+    {% if usuario %}
+    <a href="/painel" class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
       <img src="/static/brasao-ceara.png" alt="Brasão do Estado do Ceará" class="topbar-crest">
-      <span>Catalogação Gabinete PC-CE</span>
+      <div class="topbar-brand-text">
+        <span class="topbar-brand-name">RADAR</span>
+        <small>Gabinete PC-CE</small>
+      </div>
+    </a>
+    {% else %}
+    <div class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
+      <img src="/static/brasao-ceara.png" alt="Brasão do Estado do Ceará" class="topbar-crest">
+      <div class="topbar-brand-text">
+        <span class="topbar-brand-name">RADAR</span>
+        <small>Gabinete PC-CE</small>
+      </div>
     </div>
+    {% endif %}
 
     {% if usuario %}
     <nav class="nav-links">
@@ -85,7 +98,7 @@
   <div id="quick-search-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="qs-title">
     <div class="modal-card">
       <div class="page-header" style="margin-bottom:10px;">
-        <h2 id="qs-title" style="margin:0;font-size:17px;">Busca Rápida no Gabinete</h2>
+        <h2 id="qs-title" style="margin:0;font-size:17px;">Busca Rápida no RADAR</h2>
         <button type="button" id="btn-fechar-busca" class="btn btn-secondary btn-sm">Esc</button>
       </div>
       <form method="get" action="/catalogo" id="qs-form" style="margin-bottom:10px;">
