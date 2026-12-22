@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             conn.close()
 
     app = FastAPI(
-        title="PCCE GABDG — Catalogação e Distribuição Suite",
+        title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis (PC-CE)",
         docs_url=None,
         redoc_url=None,
         openapi_url=None,

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Despachos Externos — Catalogação Gabinete PC-CE{% endblock %}
+{% block title %}Despachos Externos — RADAR{% endblock %}
 {% block content %}
 <div class="page-header">
   <h1>Acompanhamento de Despachos para Outros Setores</h1>
@@ -28,7 +28,7 @@
 </div>
 
 <div class="card">
-  <form method="get" action="/despachos" class="form-grid">
+  <form method="get" action="/despachos" class="form-grid filters">
     <div class="full">
       <label for="q_desp">Buscar por NUP, resumo, setor ou anotação</label>
       <input type="text" id="q_desp" name="q" value="{{ q }}" placeholder="Ex: 10051, ASJUR, parecer...">
@@ -88,20 +88,19 @@
             <a href="/processos/{{ d.processo_id }}" class="nup-code">{{ d.nup }}</a>
             <button type="button" class="btn-copy-nup" data-nup="{{ d.nup }}" title="Copiar NUP">Copiar</button>
             {% if d.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
-            {% if d.origem_tipo %}<span class="badge badge-demanda-{{ d.origem_tipo|lower }}">{{ origem_tipo_labels.get(d.origem_tipo, d.origem_tipo) }}</span>{% endif %}
           </div>
           <div><strong>{{ d.resumo_gabinete or d.assunto }}</strong></div>
           <div class="muted text-sm">Resp.: {{ d.responsavel_nome or "Não atribuído" }}</div>
         </td>
         <td>
-          <div><strong>{{ d.setor_nome_snapshot }}</strong>{% if d.setor_sigla %} <span class="badge badge-info">{{ d.setor_sigla }}</span>{% endif %}</div>
+          <div><strong>{{ d.setor_nome_snapshot }}</strong>{% if d.setor_sigla %} <span class="muted text-sm">({{ d.setor_sigla }})</span>{% endif %}</div>
           <div class="muted text-sm">Saída: {{ d.despachado_em|data_br }}</div>
           <div class="muted text-sm">Por: {{ d.despachado_por_nome or "—" }}</div>
         </td>
         <td>{{ d.anotacao }}</td>
         <td>
           {% if d.prazo_retorno %}
-            <span class="badge badge-{{ ph.classe }}">{{ ph.texto }}</span>
+            <span class="{{ 'muted' if ph.classe == 'normal' else 'badge badge-' ~ ph.classe }}">{{ ph.texto }}</span>
           {% else %}
             <span class="muted">Sem prazo</span>
           {% endif %}
@@ -113,7 +112,7 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <input type="hidden" name="next_url" value="/despachos?status={{ status_filtro }}">
               <input type="text" name="observacao_retorno" placeholder="Obs. de retorno (opcional)" style="padding:4px 6px;font-size:12px;margin-bottom:4px;">
-              <button type="submit" class="btn btn-ok btn-sm">Registrar Retorno</button>
+              <button type="submit" class="btn btn-sm">Registrar Retorno</button>
             </form>
           {% else %}
             <span class="badge badge-ok">Retornado</span>

@@ -76,7 +76,6 @@
       var link = document.createElement("a");
       link.href = "/processos/" + payload.processo_id;
       link.textContent = "Abrir processo";
-      link.style.color = "#f5e2b8";
       link.style.display = "inline-block";
       link.style.marginTop = "4px";
       el.appendChild(link);
@@ -96,6 +95,7 @@
         var alvo = btn.getAttribute("data-tab-target");
         botoes.forEach(function (b) {
           b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", String(b === btn));
         });
         document.querySelectorAll(".tab-panel").forEach(function (panel) {
           panel.style.display = panel.id === alvo ? "block" : "none";
@@ -186,7 +186,6 @@
     var ultimoInteressado = "";
     var ultimoNup = "";
     var unitSemTimer = null;
-    var resumoAutoPreenchido = false;
     var confirmarInput = document.getElementById("unit_confirmar_atualizacao");
     var btnSubmitUnit = document.getElementById("btn-unitario-submit");
     var formUnit = document.getElementById("form-unitario");
@@ -206,7 +205,6 @@
       btnTrechoUnit.addEventListener("click", function () {
         if (ultimoTrecho) {
           resumoUnit.value = ultimoTrecho;
-          resumoAutoPreenchido = false;
           resumoUnit.focus();
           resumoUnit.dispatchEvent(new Event("input"));
         }
@@ -214,10 +212,7 @@
     }
 
     if (resumoUnit) {
-      resumoUnit.addEventListener("input", function (evt) {
-        if (evt && evt.isTrusted) {
-          resumoAutoPreenchido = false;
-        }
+      resumoUnit.addEventListener("input", function () {
         if (!unitSemBox) return;
         clearTimeout(unitSemTimer);
         var txt = resumoUnit.value.trim();
@@ -247,7 +242,6 @@
       ultimoAssunto = "";
       ultimoInteressado = "";
       ultimoNup = "";
-      resumoAutoPreenchido = false;
       if (formUnit) formUnit.reset();
       if (resumoUnit) resumoUnit.value = "";
       if (confirmarInput) confirmarInput.value = "0";
@@ -296,6 +290,8 @@
 
     async function processarArquivo(file) {
       if (!file) return;
+      ultimoTrecho = "";
+      if (btnTrechoUnit) btnTrechoUnit.style.display = "none";
       if (lastBlobUrl) {
         URL.revokeObjectURL(lastBlobUrl);
       }
@@ -304,7 +300,8 @@
         btnSubmitUnit.disabled = false;
         btnSubmitUnit.textContent = "Catalogar Processo";
       }
-      lastBlobUrl = URL.createObjectURL(file);
+      var blobUrl = URL.createObjectURL(file);
+      lastBlobUrl = blobUrl;
       if (frameEl) {
         frameEl.src = lastBlobUrl;
         frameEl.style.display = "block";
@@ -322,6 +319,7 @@
           body: fd
         });
         var data = await resp.json();
+        if (lastBlobUrl !== blobUrl) return;
         if (!resp.ok) {
           if (statusEl) statusEl.textContent = data.erro || "Falha ao ler PDF.";
           return;
@@ -387,10 +385,6 @@
         ultimoAssunto = data.assunto || "";
         ultimoInteressado = data.interessado || "";
         ultimoNup = data.nup || "";
-        if (!data.ja_catalogado && data.trecho_sugerido && resumoUnit && (!resumoUnit.value.trim() || resumoAutoPreenchido)) {
-          resumoUnit.value = data.trecho_sugerido;
-          resumoAutoPreenchido = true;
-        }
         if (btnTrechoUnit) {
           btnTrechoUnit.style.display = ultimoTrecho ? "inline-flex" : "none";
         }
@@ -401,7 +395,6 @@
           if (setorSug) detectados.push("Origem");
           if (tagsAlvo.length) detectados.push("Etiquetas");
           if (data.prazo_sugerido || data.prazo_existente) detectados.push("Prazo");
-          if (!data.ja_catalogado && data.trecho_sugerido) detectados.push("Resumo");
           statusEl.textContent =
             "PDF lido (" +
             data.num_paginas +
@@ -462,7 +455,9 @@
           retornoBox.style.display = "none";
         }
       } catch (_err) {
-        if (statusEl) statusEl.textContent = "Não foi possível pré-visualizar metadados; o envio completo ainda funcionará.";
+        if (statusEl && lastBlobUrl === blobUrl) {
+          statusEl.textContent = "Não foi possível pré-visualizar metadados; o envio completo ainda funcionará.";
+        }
       }
     }
 
@@ -501,7 +496,9 @@
 
     function destacarLinhaAnalista(id) {
       linhas.forEach(function (tr) {
-        tr.classList.toggle("selecionado", tr.getAttribute("data-analista-id") === String(id));
+        var selecionado = tr.dataset.analistaId === String(id);
+        tr.classList.toggle("selecionado", selecionado);
+        tr.querySelector(".analista-nome").setAttribute("aria-pressed", String(selecionado));
       });
     }
 
@@ -516,6 +513,7 @@
     });
 
     if (selectAnalista) {
+      destacarLinhaAnalista(selectAnalista.value);
       selectAnalista.addEventListener("change", function () {
         destacarLinhaAnalista(selectAnalista.value);
       });
@@ -839,13 +837,13 @@
     var timer = null;
 
     function abrir() {
-      modal.style.display = "flex";
+      modal.showModal();
       input.focus();
       input.select();
     }
 
     function fechar() {
-      modal.style.display = "none";
+      modal.close();
     }
 
     if (btnAbrir) btnAbrir.addEventListener("click", abrir);
@@ -855,17 +853,14 @@
     });
 
     document.addEventListener("keydown", function (e) {
+      if (document.querySelector("dialog[open]:not(#quick-search-modal)")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (modal.style.display === "none") abrir();
+        if (!modal.open) abrir();
         else fechar();
         return;
       }
-      if (e.key === "Escape" && modal.style.display !== "none") {
-        fechar();
-        return;
-      }
-      if (e.key === "/" && modal.style.display === "none") {
+      if (e.key === "/" && !modal.open) {
         var tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
           e.preventDefault();
@@ -876,13 +871,6 @@
 
     function renderResultados(itens, q) {
       resultsEl.innerHTML = "";
-      var incConc = Boolean(incConcEl && incConcEl.checked);
-      if (linkTodos) {
-        var params = [];
-        if (q) params.push("q=" + encodeURIComponent(q));
-        if (incConc) params.push("incluir_concluidos=1");
-        linkTodos.href = params.length ? "/catalogo?" + params.join("&") : "/catalogo";
-      }
       if (!q || q.length < 2) {
         var p = document.createElement("p");
         p.className = "muted text-sm";
@@ -904,13 +892,13 @@
 
         var top = document.createElement("div");
         top.className = "btn-row";
-        var code = document.createElement("span");
+        var code = document.createElement(it.match_campo === "NUP" ? "mark" : "span");
         code.className = "nup-code";
         code.textContent = it.nup;
         top.appendChild(code);
 
         var st = document.createElement("span");
-        st.className = "badge badge-info";
+        st.className = "muted text-sm";
         st.textContent = it.status_label;
         top.appendChild(st);
 
@@ -928,12 +916,6 @@
           top.appendChild(urg);
         }
 
-        if (it.origem_tipo) {
-          var dem = document.createElement("span");
-          dem.className = "badge " + (it.origem_tipo === "INTERNA" ? "badge-demanda-interna" : "badge-demanda-externa");
-          dem.textContent = it.origem_tipo === "INTERNA" ? "Interna" : "Externa";
-          top.appendChild(dem);
-        }
         a.appendChild(top);
 
         var tit = document.createElement("div");
@@ -943,14 +925,12 @@
         tit.appendChild(strong);
         a.appendChild(tit);
 
-        if (it.snippet_html) {
+        if (it.snippet_html && it.match_campo !== "NUP") {
           var snip = document.createElement("div");
           snip.className = "search-snippet";
-          var campoBadge = document.createElement("span");
-          campoBadge.className = "badge badge-normal";
-          campoBadge.style.marginRight = "6px";
-          campoBadge.textContent = it.match_campo || "Trecho";
-          snip.appendChild(campoBadge);
+          var campo = document.createElement("strong");
+          campo.textContent = (it.match_campo || "Trecho") + " ";
+          snip.appendChild(campo);
           var spanHtml = document.createElement("span");
           spanHtml.innerHTML = it.snippet_html; // HTML já escapado no backend
           snip.appendChild(spanHtml);
@@ -969,18 +949,26 @@
     function dispararBuscaRapida() {
       var q = input.value.trim();
       clearTimeout(timer);
+      var incConc = Boolean(incConcEl && incConcEl.checked);
+      if (linkTodos) {
+        var params = [];
+        if (q) params.push("q=" + encodeURIComponent(q));
+        if (incConc) params.push("incluir_concluidos=1");
+        linkTodos.href = params.length ? "/catalogo?" + params.join("&") : "/catalogo";
+      }
       if (q.length < 2) {
         renderResultados([], q);
         return;
       }
-      var incConc = Boolean(incConcEl && incConcEl.checked);
       timer = setTimeout(async function () {
         try {
           var url = "/api/busca-rapida?q=" + encodeURIComponent(q) + (incConc ? "&incluir_concluidos=1" : "");
           var resp = await fetch(url);
           if (!resp.ok) return;
           var data = await resp.json();
-          renderResultados(data.resultados || [], q);
+          if (input.value.trim() === q && Boolean(incConcEl && incConcEl.checked) === incConc) {
+            renderResultados(data.resultados || [], q);
+          }
         } catch (_err) {
           // Ignora falha transitória
         }
@@ -993,17 +981,30 @@
     }
   }
 
-  // 9. Atalhos de catálogo e Ctrl+Enter na triagem
-  function iniciarAtalhosExtras() {
-    var formCat = document.getElementById("form-catalogo");
-    if (formCat) {
-      formCat.querySelectorAll(".auto-submit-cat").forEach(function (el) {
-        el.addEventListener("change", function () {
-          formCat.submit();
-        });
+  function iniciarFiltrosCatalogo() {
+    var filtros = document.getElementById("filtros-avancados");
+    if (!filtros) return;
+    var resumo = document.getElementById("resumo-filtros");
+
+    function atualizarResumo() {
+      var criterios = [];
+      filtros.querySelectorAll("select, input[name]").forEach(function (campo) {
+        if (campo.type === "checkbox") {
+          if (campo.checked) criterios.push(campo.labels[0].textContent.trim());
+        } else if (campo.value) {
+          var valor = campo.selectedOptions ? campo.selectedOptions[0].text : campo.value;
+          criterios.push(campo.labels[0].textContent + ": " + valor);
+        }
       });
+      resumo.textContent = criterios.join(" · ");
     }
 
+    filtros.addEventListener("change", atualizarResumo);
+    atualizarResumo();
+  }
+
+  // 9. Ctrl+Enter na triagem
+  function iniciarAtalhosExtras() {
     var formDist = document.getElementById("form-distribuir");
     if (formDist) {
       formDist.addEventListener("keydown", function (e) {
@@ -1025,13 +1026,13 @@
     if (!modal || !btnAbrir) return;
 
     function abrir() {
-      modal.style.display = "flex";
+      modal.showModal();
       var sel = document.getElementById("despacho_setor_id");
       if (sel) sel.focus();
     }
 
     function fechar() {
-      modal.style.display = "none";
+      modal.close();
     }
 
     btnAbrir.addEventListener("click", abrir);
@@ -1039,11 +1040,6 @@
     if (btnCancelar) btnCancelar.addEventListener("click", fechar);
     modal.addEventListener("click", function (e) {
       if (e.target === modal) fechar();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.style.display !== "none") {
-        fechar();
-      }
     });
   }
 
@@ -1126,7 +1122,7 @@
             var modal = document.getElementById("alerta-prazo-modal");
             somPendenteNivel = null;
             atualizarBotaoSomPendente(false);
-            if (modal && modal.style.display !== "none") {
+            if (modal && modal.open) {
               emitirBipsNoCtx(ctx, nivel);
             }
           }
@@ -1136,7 +1132,7 @@
         var modalOk = document.getElementById("alerta-prazo-modal");
         somPendenteNivel = null;
         atualizarBotaoSomPendente(false);
-        if (modalOk && modalOk.style.display !== "none") {
+        if (modalOk && modalOk.open) {
           emitirBipsNoCtx(ctx, nivelOk);
         }
       }
@@ -1249,7 +1245,7 @@
 
     function exibirModalAtual(tocarAudio) {
       if (!fila.length) {
-        modal.style.display = "none";
+        modal.close();
         return;
       }
       if (indiceAtual >= fila.length) indiceAtual = 0;
@@ -1273,7 +1269,7 @@
       if (comentEl) comentEl.value = "";
       limparErro();
 
-      modal.style.display = "flex";
+      modal.showModal();
       if (tocarAudio) {
         tocarSomAlerta(al.nivel);
       }
@@ -1287,7 +1283,7 @@
         fila = data.alertas || [];
         indiceAtual = 0;
         if (!fila.length) {
-          modal.style.display = "none";
+          modal.close();
           return;
         }
         var jaMinimizou = sessionStorage.getItem("pcce_alerta_min_" + (fila[0].chave || "")) === "1";
@@ -1307,12 +1303,16 @@
     }
 
     if (btnMin) {
+      modal.addEventListener("cancel", function (event) {
+        event.preventDefault();
+        btnMin.click();
+      });
       btnMin.addEventListener("click", function () {
         var al = fila[indiceAtual];
         if (al && al.chave) {
           sessionStorage.setItem("pcce_alerta_min_" + al.chave, "1");
         }
-        modal.style.display = "none";
+        modal.close();
       });
     }
 
@@ -1413,7 +1413,32 @@
     });
   }
 
+  // Exibe o cabeçalho junto de cada valor quando a tabela passa a uma coluna.
+  function prepararTabelas() {
+    document.querySelectorAll("main table").forEach(function (table) {
+      if (!table.tHead || !table.tHead.rows.length) return;
+      var cabecalhos = table.tHead.rows[0].cells;
+      table.querySelectorAll("tbody tr").forEach(function (linha) {
+        Array.from(linha.cells).forEach(function (celula, indice) {
+          if (celula.colSpan > 1 || !cabecalhos[indice]) return;
+          var titulo = cabecalhos[indice].textContent.trim();
+          if (titulo) celula.dataset.titulo = titulo;
+        });
+      });
+      table.classList.add("tabela-adaptavel");
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    prepararTabelas();
+    iniciarFiltrosCatalogo();
+    var linkAtual = document.querySelector(".nav-links [aria-current]");
+    if (linkAtual) {
+      var nav = linkAtual.parentElement;
+      new ResizeObserver(function () {
+        nav.scrollLeft = linkAtual.offsetLeft - (nav.clientWidth - linkAtual.offsetWidth) / 2;
+      }).observe(nav);
+    }
     iniciarDesbloqueioAudio();
     iniciarDatasBR();
     iniciarConfirmacoes();

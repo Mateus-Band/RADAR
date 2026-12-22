@@ -1,146 +1,138 @@
 {% extends "base.html" %}
-{% block title %}Catálogo e Busca — Catalogação Gabinete PC-CE{% endblock %}
+{% block title %}Catálogo e Busca — RADAR{% endblock %}
 {% block content %}
 <div class="page-header">
   <h1>Catálogo e Busca nos Processos</h1>
-  <span class="muted text-sm">Dica: pressione <kbd class="kbd-hint kbd-dark">Ctrl+K</kbd> em qualquer tela para buscar rapidamente.</span>
 </div>
 
 <div class="card">
-  <form method="get" action="/catalogo" id="form-catalogo" class="form-grid">
-    <div class="full">
-      <label for="q_cat">Buscar processo</label>
-      <input type="text" id="q_cat" name="q" value="{{ q }}" placeholder="Ex: 041782, readaptacao, matricula, MP, COGEP..." autofocus>
+  <form method="get" action="/catalogo" id="form-catalogo" role="search">
+    <label for="q_cat">Buscar processo</label>
+    <div class="catalogo-busca">
+      <input type="text" id="q_cat" name="q" value="{{ q }}" placeholder="NUP, assunto, interessado, etiqueta ou texto do PDF" autofocus>
+      <button type="submit" class="btn">Pesquisar</button>
     </div>
-
-    {% if etiquetas_ativas %}
-    <div class="full">
-      <label>Filtrar por Etiqueta</label>
-      <div class="tag-picker">
-        <label class="tag-chip" style="--tag-color: var(--navy);">
-          <input type="radio" name="etiqueta_id" value="" class="auto-submit-cat" {% if not etiqueta_filtro %}checked{% endif %}>
-          <span>Todas</span>
-        </label>
-        {% for et in etiquetas_ativas %}
-        <label class="tag-chip" style="--tag-color: {{ et.cor }};">
-          <input type="radio" name="etiqueta_id" value="{{ et.id }}" class="auto-submit-cat" {% if etiqueta_filtro == et.id %}checked{% endif %}>
-          <span>{{ et.nome }}</span>
-        </label>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    <div>
-      <label for="st_cat">Status</label>
-      <select id="st_cat" name="status">
-        <option value="">Todos ativos</option>
-        {% for cod, lbl in status_labels.items() %}
-        <option value="{{ cod }}" {% if status_filtro == cod %}selected{% endif %}>{{ lbl }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div>
-      <label for="pr_cat">Prioridade</label>
-      <select id="pr_cat" name="prioridade">
-        <option value="">Todas</option>
-        {% for cod, lbl in prioridade_labels.items() %}
-        <option value="{{ cod }}" {% if prioridade_filtro == cod %}selected{% endif %}>{{ lbl }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div>
-      <label for="dem_cat">Tipo de Demanda</label>
-      <select id="dem_cat" name="origem_tipo">
-        <option value="">Todas</option>
-        <option value="INTERNA" {% if origem_tipo_filtro == 'INTERNA' %}selected{% endif %}>Interna</option>
-        <option value="EXTERNA" {% if origem_tipo_filtro == 'EXTERNA' %}selected{% endif %}>Externa</option>
-      </select>
-    </div>
-    {% if setores_filtro %}
-    <div>
-      <label for="origem_setor_cat">Origem (Setor)</label>
-      <select id="origem_setor_cat" name="origem_setor_id">
-        <option value="">Todos</option>
-        {% for s in setores_filtro %}
-        <option value="{{ s.id }}" {% if origem_setor_filtro == s.id %}selected{% endif %}>{{ s.nome }}{% if not s.ativo %} (Inativo){% endif %}</option>
-        {% endfor %}
-      </select>
-    </div>
-    {% endif %}
-    {% if carga %}
-    <div>
-      <label for="resp_cat">Responsável</label>
-      <select id="resp_cat" name="responsavel_id">
-        <option value="">Todos</option>
-        {% for a in carga %}
-        <option value="{{ a.id }}" {% if responsavel_filtro == a.id %}selected{% endif %}>{{ a.nome_completo }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    {% endif %}
-    <div>
-      <label for="prazo_cat">Situação do Prazo</label>
-      <select id="prazo_cat" name="prazo_filtro">
-        <option value="">Qualquer prazo</option>
-        <option value="vencidos" {% if prazo_filtro == 'vencidos' or atrasados %}selected{% endif %}>Vencidos</option>
-        <option value="hoje" {% if prazo_filtro == 'hoje' %}selected{% endif %}>Vence hoje</option>
-        <option value="3d" {% if prazo_filtro == '3d' %}selected{% endif %}>Vence nos próximos 3 dias</option>
-        <option value="sem_prazo" {% if prazo_filtro == 'sem_prazo' %}selected{% endif %}>Sem prazo definido</option>
-      </select>
-    </div>
-    <div>
-      <label for="per_cat">Período de Entrada</label>
-      <select id="per_cat" name="periodo">
-        <option value="">Qualquer data</option>
-        <option value="hoje" {% if periodo_filtro == 'hoje' %}selected{% endif %}>Hoje</option>
-        <option value="7d" {% if periodo_filtro == '7d' %}selected{% endif %}>Últimos 7 dias</option>
-        <option value="30d" {% if periodo_filtro == '30d' %}selected{% endif %}>Últimos 30 dias</option>
-        <option value="mes" {% if periodo_filtro == 'mes' %}selected{% endif %}>Este mês</option>
-      </select>
-    </div>
-    <div>
-      <label for="ord_cat">Ordenar por</label>
-      <select id="ord_cat" name="ordem">
-        <option value="" {% if not ordem_filtro %}selected{% endif %}>Automático</option>
-        <option value="relevancia" {% if ordem_filtro == 'relevancia' %}selected{% endif %}>Relevância</option>
-        <option value="prioridade" {% if ordem_filtro == 'prioridade' %}selected{% endif %}>Prioridade</option>
-        <option value="prazo" {% if ordem_filtro == 'prazo' %}selected{% endif %}>Prazo mais próximo</option>
-        <option value="recentes" {% if ordem_filtro == 'recentes' %}selected{% endif %}>Entradas mais recentes</option>
-      </select>
-    </div>
-    <div>
-      <label for="dt_ini">De (entrada)</label>
-      <div class="date-br-wrap">
-        <input type="text" class="input-data-br" id="dt_ini" name="data_inicio" value="{{ data_inicio|data_input_br }}" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off">
-        <button type="button" class="btn btn-secondary btn-sm btn-date-picker" data-date-for="dt_ini" title="Escolher no calendário">Cal.</button>
-        <input type="date" class="date-native-hidden" data-date-sync="dt_ini" value="{{ data_inicio }}" tabindex="-1" aria-hidden="true">
-      </div>
-    </div>
-    <div>
-      <label for="dt_fim">Até (entrada)</label>
-      <div class="date-br-wrap">
-        <input type="text" class="input-data-br" id="dt_fim" name="data_fim" value="{{ data_fim|data_input_br }}" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off">
-        <button type="button" class="btn btn-secondary btn-sm btn-date-picker" data-date-for="dt_fim" title="Escolher no calendário">Cal.</button>
-        <input type="date" class="date-native-hidden" data-date-sync="dt_fim" value="{{ data_fim }}" tabindex="-1" aria-hidden="true">
-      </div>
-    </div>
-
-    <div class="btn-row" style="align-items:center;">
-      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+    <div class="catalogo-opcoes">
+      <label>
         <input type="checkbox" name="incluir_concluidos" value="1" {% if incluir_concluidos %}checked{% endif %}> Incluir concluídos
       </label>
-      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
-        <input type="checkbox" name="hc" value="1" {% if hc_filtro %}checked{% endif %}> Apenas Habeas Corpus (HC)
-      </label>
-      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
-        <input type="checkbox" name="retornos" value="1" {% if retornos %}checked{% endif %}> Apenas retornos de NUP
-      </label>
+      <a href="/catalogo">Limpar filtros</a>
     </div>
-    <div class="full btn-row">
-      <button type="submit" class="btn">Pesquisar</button>
-      <a href="/catalogo" class="btn btn-secondary">Limpar Filtros</a>
-    </div>
+    <details id="filtros-avancados">
+      <summary>Filtros avançados <span class="muted text-sm" id="resumo-filtros"></span></summary>
+      <div class="form-grid filters">
+        <div>
+          <label for="st_cat">Status</label>
+          <select id="st_cat" name="status">
+            <option value="">Todos</option>
+            {% for cod, lbl in status_labels.items() %}
+            <option value="{{ cod }}" {% if status_filtro == cod %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="pr_cat">Prioridade</label>
+          <select id="pr_cat" name="prioridade">
+            <option value="">Todas</option>
+            {% for cod, lbl in prioridade_labels.items() %}
+            <option value="{{ cod }}" {% if prioridade_filtro == cod %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if carga %}
+        <div>
+          <label for="resp_cat">Responsável</label>
+          <select id="resp_cat" name="responsavel_id">
+            <option value="">Todos</option>
+            {% for a in carga %}
+            <option value="{{ a.id }}" {% if responsavel_filtro == a.id %}selected{% endif %}>{{ a.nome_completo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        {% if etiquetas_ativas %}
+        <div>
+          <label for="et_cat">Etiqueta</label>
+          <select id="et_cat" name="etiqueta_id">
+            <option value="">Todas</option>
+            {% for et in etiquetas_ativas %}
+            <option value="{{ et.id }}" {% if etiqueta_filtro == et.id %}selected{% endif %}>{{ et.nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div>
+          <label for="dem_cat">Tipo de Demanda</label>
+          <select id="dem_cat" name="origem_tipo">
+            <option value="">Todas</option>
+            <option value="INTERNA" {% if origem_tipo_filtro == 'INTERNA' %}selected{% endif %}>Interna</option>
+            <option value="EXTERNA" {% if origem_tipo_filtro == 'EXTERNA' %}selected{% endif %}>Externa</option>
+          </select>
+        </div>
+        {% if setores_filtro %}
+        <div>
+          <label for="origem_setor_cat">Origem (Setor)</label>
+          <select id="origem_setor_cat" name="origem_setor_id">
+            <option value="">Todos</option>
+            {% for s in setores_filtro %}
+            <option value="{{ s.id }}" {% if origem_setor_filtro == s.id %}selected{% endif %}>{{ s.nome }}{% if not s.ativo %} (Inativo){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div>
+          <label for="prazo_cat">Situação do Prazo</label>
+          <select id="prazo_cat" name="prazo_filtro">
+            <option value="">Qualquer prazo</option>
+            <option value="vencidos" {% if prazo_filtro == 'vencidos' or atrasados %}selected{% endif %}>Vencidos</option>
+            <option value="hoje" {% if prazo_filtro == 'hoje' %}selected{% endif %}>Vence hoje</option>
+            <option value="3d" {% if prazo_filtro == '3d' %}selected{% endif %}>Vence nos próximos 3 dias</option>
+            <option value="sem_prazo" {% if prazo_filtro == 'sem_prazo' %}selected{% endif %}>Sem prazo definido</option>
+          </select>
+        </div>
+        <div>
+          <label for="per_cat">Período de Entrada</label>
+          <select id="per_cat" name="periodo">
+            <option value="">Qualquer data</option>
+            <option value="hoje" {% if periodo_filtro == 'hoje' %}selected{% endif %}>Hoje</option>
+            <option value="7d" {% if periodo_filtro == '7d' %}selected{% endif %}>Últimos 7 dias</option>
+            <option value="30d" {% if periodo_filtro == '30d' %}selected{% endif %}>Últimos 30 dias</option>
+            <option value="mes" {% if periodo_filtro == 'mes' %}selected{% endif %}>Este mês</option>
+          </select>
+        </div>
+        <div>
+          <label for="ord_cat">Ordenar por</label>
+          <select id="ord_cat" name="ordem">
+            <option value="" {% if not ordem_filtro %}selected{% endif %}>Automático</option>
+            <option value="relevancia" {% if ordem_filtro == 'relevancia' %}selected{% endif %}>Relevância</option>
+            <option value="prioridade" {% if ordem_filtro == 'prioridade' %}selected{% endif %}>Prioridade</option>
+            <option value="prazo" {% if ordem_filtro == 'prazo' %}selected{% endif %}>Prazo mais próximo</option>
+            <option value="recentes" {% if ordem_filtro == 'recentes' %}selected{% endif %}>Entradas mais recentes</option>
+          </select>
+        </div>
+        <div>
+          <label for="dt_ini">De (entrada)</label>
+          <div class="date-br-wrap">
+            <input type="text" class="input-data-br" id="dt_ini" name="data_inicio" value="{{ data_inicio|data_input_br }}" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off">
+            <button type="button" class="btn btn-secondary btn-sm btn-date-picker" data-date-for="dt_ini" title="Escolher no calendário">Cal.</button>
+            <input type="date" class="date-native-hidden" data-date-sync="dt_ini" value="{{ data_inicio }}" tabindex="-1" aria-hidden="true">
+          </div>
+        </div>
+        <div>
+          <label for="dt_fim">Até (entrada)</label>
+          <div class="date-br-wrap">
+            <input type="text" class="input-data-br" id="dt_fim" name="data_fim" value="{{ data_fim|data_input_br }}" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off">
+            <button type="button" class="btn btn-secondary btn-sm btn-date-picker" data-date-for="dt_fim" title="Escolher no calendário">Cal.</button>
+            <input type="date" class="date-native-hidden" data-date-sync="dt_fim" value="{{ data_fim }}" tabindex="-1" aria-hidden="true">
+          </div>
+        </div>
+        <div class="full catalogo-opcoes">
+          <label><input type="checkbox" name="hc" value="1" {% if hc_filtro %}checked{% endif %}> Apenas Habeas Corpus (HC)</label>
+          <label><input type="checkbox" name="retornos" value="1" {% if retornos %}checked{% endif %}> Apenas retornos de NUP</label>
+          <button type="submit" class="btn">Aplicar filtros</button>
+        </div>
+      </div>
+    </details>
   </form>
 </div>
 
@@ -150,7 +142,7 @@
     <thead>
       <tr>
         <th>NUP</th>
-        <th>Resumo / Assunto / Trecho Encontrado</th>
+        <th>Assunto</th>
         <th>Responsável</th>
         <th>Prioridade</th>
         <th>Prazo</th>
@@ -164,43 +156,34 @@
       <tr>
         <td>
           <div class="nup-wrap">
+            {% if p.match_campo == 'NUP' %}
+            <mark class="nup-code">{{ p.nup }}</mark>
+            {% else %}
             <span class="nup-code">{{ p.nup }}</span>
+            {% endif %}
             <button type="button" class="btn-copy-nup" data-nup="{{ p.nup }}" title="Copiar NUP">Copiar</button>
           </div>
-          <div class="btn-row" style="margin-top:4px;">
+          <div class="nup-alertas">
             {% if p.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
-            {% if p.origem_tipo %}<span class="badge badge-demanda-{{ p.origem_tipo|lower }}">{{ origem_tipo_labels.get(p.origem_tipo, p.origem_tipo) }}</span>{% endif %}
             {% if p.foi_retorno %}<span class="badge badge-retorno">Retorno {{ p.qtd_entradas }}ª</span>{% endif %}
             {% if p.nivel_acesso in ('Restrito', 'Sigiloso') %}<span class="badge badge-restrito">{{ p.nivel_acesso }}</span>{% endif %}
-            {% if p.usou_ocr %}<span class="badge badge-info">OCR</span>{% endif %}
           </div>
         </td>
         <td>
           <div><strong>{{ p.resumo_gabinete or p.assunto }}</strong></div>
-          {% if p.resumo_gabinete %}<div class="muted text-sm">Suite: {{ p.assunto }}</div>{% endif %}
-          {% if p.etiquetas %}
-          <div class="btn-row" style="margin:3px 0;">
-            {% for et in p.etiquetas %}
-            <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
-              {{ et.nome }}{% if et.nome|lower == 'outros' and p.etiqueta_outros_texto %}: {{ p.etiqueta_outros_texto }}{% endif %}
-            </span>
-            {% endfor %}
-          </div>
-          {% endif %}
-          {% if p.snippet_html %}
+          {% if p.snippet_html and p.match_campo != 'NUP' %}
           <div class="search-snippet">
-            <span class="badge badge-normal">{{ p.match_campo or "Encontrado" }}</span>
+            <strong>{{ p.match_campo or "Encontrado" }}</strong>
             <span>{{ p.snippet_html | safe }}</span>
           </div>
           {% endif %}
-          {% if p.categoria_interna %}<span class="badge badge-info">{{ p.categoria_interna }}</span>{% endif %}
-          <div class="muted text-sm">{{ p.interessado or "—" }} • {{ p.origem_setor_nome or p.orgao_origem or "—" }}</div>
+          <div class="muted text-sm">{{ p.interessado or "—" }}</div>
         </td>
         <td>{{ p.responsavel_nome or "Aguardando triagem" }}</td>
-        <td><span class="badge badge-{{ p.prioridade|lower }}">{{ prioridade_labels.get(p.prioridade, p.prioridade) }}</span></td>
+        <td><span class="{{ 'muted' if p.prioridade == 'NORMAL' else 'badge badge-' ~ p.prioridade|lower }}">{{ prioridade_labels.get(p.prioridade, p.prioridade) }}</span></td>
         <td>
           {% if p.prazo %}
-            <span class="badge badge-{{ ph.classe }}">{{ ph.texto }}</span>
+            <span class="{{ 'muted' if ph.classe == 'normal' else 'badge badge-' ~ ph.classe }}">{{ ph.texto }}</span>
           {% else %}
             <span class="muted">Sem prazo</span>
           {% endif %}

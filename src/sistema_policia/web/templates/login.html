@@ -1,25 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Acesso Restrito — Catalogação Gabinete PC-CE{% endblock %}
+{% block title %}Acesso Restrito — RADAR{% endblock %}
 {% block content %}
 <div class="login-wrapper">
-  <div class="card">
-    <h1>Acesso ao Sistema Interno</h1>
-    <p class="muted">Gabinete do Delegado-Geral — Polícia Civil do Ceará</p>
+  <div class="card login-card">
+    <div class="login-brand">
+      <img src="/static/brasao-pcce.png" alt="Brasão da Polícia Civil do Ceará" class="login-crest">
+      <h1 class="login-brand-name">RADAR</h1>
+      <div class="login-brand-divider" aria-hidden="true"></div>
+      <p class="login-brand-sub">Registro Administrativo de Despachos, Andamentos e Responsáveis</p>
+      <p class="muted text-sm login-brand-org">Gabinete do Delegado-Geral — Polícia Civil do Ceará</p>
+    </div>
 
     {% if erro %}
-      <div class="flash flash-erro">{{ erro }}</div>
+      <div class="flash flash-erro" role="alert">{{ erro }}</div>
     {% endif %}
 
     <form method="post" action="/login">
-      <div style="margin-bottom:12px;">
+      <div>
         <label for="username">Usuário</label>
         <input type="text" id="username" name="username" required autofocus autocomplete="username">
       </div>
-      <div style="margin-bottom:16px;">
+      <div>
         <label for="password">Senha</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn" style="width:100%;">Entrar no Sistema</button>
+      <button type="submit" class="btn">Entrar no RADAR</button>
     </form>
   </div>
 </div>

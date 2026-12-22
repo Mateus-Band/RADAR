@@ -15,7 +15,7 @@ def main(argv: list[str] | None = None) -> None:
     """Ponto de entrada CLI: 'serve' (padrão) ou 'backup'."""
     parser = argparse.ArgumentParser(
         prog="sistema-policia",
-        description="Catalogador e distribuidor interno de processos do Suite (PCCE/GABDG)",
+        description="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis (PCCE/GABDG)",
     )
     sub = parser.add_subparsers(dest="comando")
     sub.add_parser("serve", help="Inicia o servidor web local")

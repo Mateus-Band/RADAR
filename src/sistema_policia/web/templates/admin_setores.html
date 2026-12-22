@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Setores — Catalogação Gabinete PC-CE{% endblock %}
+{% block title %}Setores — RADAR{% endblock %}
 {% block content %}
 <div class="page-header">
   <h1>Gestão de Setores</h1>
   <a href="/despachos" class="btn btn-secondary">Ver Aba Despachos</a>
 </div>
 
-<div class="grid-2">
+<div class="grid-2 admin-grid">
   <div class="card">
     <h2>Novo Setor</h2>
     <p class="muted text-sm">Configure aqui os setores usados na origem dos processos e nos despachos externos.</p>
@@ -47,8 +47,8 @@
           <td>
             <form method="post" action="/admin/setores/{{ s.id }}/editar" class="btn-row">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <input type="text" name="nome" value="{{ s.nome }}" required minlength="2" style="width:190px;padding:4px 8px;">
-              <input type="text" name="sigla" value="{{ s.sigla }}" maxlength="24" placeholder="Sigla" style="width:85px;padding:4px 6px;">
+              <input type="text" name="nome" aria-label="Nome" value="{{ s.nome }}" required minlength="2" style="width:190px;padding:4px 8px;">
+              <input type="text" name="sigla" aria-label="Sigla" value="{{ s.sigla }}" maxlength="24" placeholder="Sigla" style="width:85px;padding:4px 6px;">
               <input type="text" name="ordem" value="{{ s.ordem }}" style="width:54px;padding:4px 6px;" title="Ordem">
               <button type="submit" class="btn btn-secondary btn-sm">Salvar</button>
             </form>
@@ -63,7 +63,7 @@
                   <button type="submit" class="btn btn-secondary btn-sm">Desativar</button>
                 {% else %}
                   <span class="badge badge-normal">Inativo</span>
-                  <button type="submit" class="btn btn-ok btn-sm">Reativar</button>
+                  <button type="submit" class="btn btn-sm">Reativar</button>
                 {% endif %}
               </form>
               <form method="post" action="/admin/setores/{{ s.id }}/excluir" class="inline-form" data-confirm="Excluir definitivamente o setor '{{ s.nome }}'? Os despachos já registrados manterão o nome no histórico.">

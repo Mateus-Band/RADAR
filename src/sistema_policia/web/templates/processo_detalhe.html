@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ proc.nup }} — Catalogação Gabinete PC-CE{% endblock %}
+{% block title %}{{ proc.nup }} — RADAR{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
@@ -8,20 +8,18 @@
       <button type="button" class="btn-copy-nup" data-nup="{{ proc.nup }}" title="Copiar NUP">Copiar NUP</button>
       {% if proc.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
       <span class="badge badge-{{ proc.prioridade|lower }}">{{ prioridade_labels.get(proc.prioridade, proc.prioridade) }}</span>
-      {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">Demanda {{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% endif %}
       {% if proc.foi_retorno %}<span class="badge badge-retorno">Retorno ({{ proc.qtd_entradas }}ª entrada)</span>{% endif %}
       {% if proc.nivel_acesso in ('Restrito', 'Sigiloso') %}<span class="badge badge-restrito">{{ proc.nivel_acesso }}</span>{% endif %}
     </h1>
     {% if proc.resumo_gabinete %}
       <div><strong>{{ proc.resumo_gabinete }}</strong></div>
-      <div class="muted text-sm">Assunto Suite: {{ proc.assunto }}</div>
     {% else %}
       <div class="muted">{{ proc.assunto }}</div>
     {% endif %}
     {% if proc.etiquetas %}
     <div class="btn-row" style="margin-top:6px;">
       {% for et in proc.etiquetas %}
-      <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
+      <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
         {{ et.nome }}{% if et.nome|lower == 'outros' and proc.etiqueta_outros_texto %}: {{ proc.etiqueta_outros_texto }}{% endif %}
       </span>
       {% endfor %}
@@ -46,7 +44,7 @@
     <div class="page-header" style="margin-bottom:8px;">
       <h3>Documento do Suite</h3>
       {% if proc.arquivos %}
-      <span class="badge badge-info">PDF atual ({{ proc.arquivos[0].num_paginas }} pág.)</span>
+      <span class="muted text-sm">PDF atual ({{ proc.arquivos[0].num_paginas }} pág.){% if proc.arquivos[0].usou_ocr %} · OCR{% endif %}</span>
       {% endif %}
     </div>
     {% if arquivo_ativo_id %}
@@ -61,7 +59,7 @@
     <div class="card">
       <h3>Dados Catalogados</h3>
       <p><strong>Status atual:</strong> <span class="badge badge-info">{{ status_labels.get(proc.status, proc.status) }}</span>{% if proc.eh_hc %} <span class="badge badge-hc">HC — Habeas Corpus</span>{% endif %}</p>
-      <p><strong>Tipo de Demanda:</strong> {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">{{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% else %}<span class="muted">Não informado</span>{% endif %}</p>
+      <p><strong>Tipo de Demanda:</strong> {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">Demanda {{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% else %}<span class="muted">Não informado</span>{% endif %}</p>
       <p><strong>Responsável atual:</strong> {{ proc.responsavel_nome or "Aguardando distribuição" }}</p>
       {% if proc.historico_responsaveis %}
       <p>
@@ -120,7 +118,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="next_url" value="/processos/{{ proc.id }}">
         <input type="text" name="observacao_retorno" placeholder="Observação do retorno (opcional)..." style="flex:1;min-width:180px;">
-        <button type="submit" class="btn btn-ok btn-sm">Registrar Retorno</button>
+        <button type="submit" class="btn btn-sm">Registrar Retorno</button>
       </form>
       {% endif %}
     </div>
@@ -339,7 +337,7 @@
 </div>
 
 {% if usuario.papel != 'ADMIN' or modo_edicao %}
-<div id="modal-despachar" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="despachar-modal-titulo">
+<dialog id="modal-despachar" class="modal-backdrop" aria-labelledby="despachar-modal-titulo">
   <div class="modal-card" style="max-width:560px;">
     <div class="page-header" style="margin-bottom:10px;">
       <h2 id="despachar-modal-titulo" style="margin:0;font-size:18px;">Despachar Processo para Outro Setor</h2>
@@ -379,13 +377,13 @@
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" id="btn-cancelar-despachar" class="btn btn-secondary">Cancelar</button>
-        <button type="submit" class="btn btn-ok">Confirmar Despacho</button>
+        <button type="submit" class="btn">Confirmar Despacho</button>
       </div>
     </form>
     {% else %}
     <div class="flash flash-erro">Nenhum setor ativo configurado. Peça a um Administrador para cadastrar setores em <strong>Setores</strong>.</div>
     {% endif %}
   </div>
-</div>
+</dialog>
 {% endif %}
 {% endblock %}
