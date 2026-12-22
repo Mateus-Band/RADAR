@@ -294,11 +294,11 @@ def test_sugestoes_setor_etiquetas_preview_lote_override_unitario_e_estilo(setti
         }
         assert tags_unit == {et_outros_id}
 
-        # 4. CSS e JS do estilo retangular (branco despreenchido -> verde preenchido + borda dourada)
+        # 4. Seleção de demanda com a identidade monocromática da PCCE.
         css = client_ana.get("/static/styles.css").text
-        assert "background: #ffffff;" in css
+        assert "--surface: #ffffff;" in css
         assert ".segmented-opt.is-selected" in css
-        assert "border-color: var(--gold);" in css
+        assert "background: var(--primary);" in css.split(".segmented-opt.is-selected {", 1)[1].split("}", 1)[0]
         assert ".opt-externa:has(input:checked)" not in css
 
         js = client_ana.get("/static/app.js").text
@@ -314,12 +314,16 @@ def test_identidade_visual_radar(settings_tmp: Settings):
         assert "RADAR" in login_html
         assert "Registro Administrativo de Despachos, Andamentos e Responsáveis" in login_html
         assert "Entrar no RADAR" in login_html
+        assert 'src="/static/brasao-pcce.png"' in login_html
+        assert 'href="/static/brasao-pcce.png"' in login_html
+        assert client.get("/static/brasao-pcce.png").headers["content-type"] == "image/png"
         assert "Catalogação Gabinete PC-CE" not in login_html
 
         _login(client, "chefe", "chefe_password_123")
         painel_html = client.get("/painel").text
         assert "<title>Painel do Gabinete — RADAR</title>" in painel_html
         assert "Busca Rápida no RADAR" in painel_html
+        assert 'src="/static/brasao-pcce.png"' in painel_html
         assert 'class="topbar-brand-name">RADAR<' in painel_html
         assert "/static/styles.css?v=" in painel_html
         assert "/static/app.js?v=" in painel_html

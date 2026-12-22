@@ -28,7 +28,7 @@
 </div>
 
 <div class="card">
-  <form method="get" action="/despachos" class="form-grid">
+  <form method="get" action="/despachos" class="form-grid filters">
     <div class="full">
       <label for="q_desp">Buscar por NUP, resumo, setor ou anotação</label>
       <input type="text" id="q_desp" name="q" value="{{ q }}" placeholder="Ex: 10051, ASJUR, parecer...">
@@ -113,7 +113,7 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <input type="hidden" name="next_url" value="/despachos?status={{ status_filtro }}">
               <input type="text" name="observacao_retorno" placeholder="Obs. de retorno (opcional)" style="padding:4px 6px;font-size:12px;margin-bottom:4px;">
-              <button type="submit" class="btn btn-ok btn-sm">Registrar Retorno</button>
+              <button type="submit" class="btn btn-sm">Registrar Retorno</button>
             </form>
           {% else %}
             <span class="badge badge-ok">Retornado</span>

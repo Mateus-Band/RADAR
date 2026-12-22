@@ -7,7 +7,7 @@
 </div>
 
 <div class="card">
-  <form method="get" action="/catalogo" id="form-catalogo" class="form-grid">
+  <form method="get" action="/catalogo" id="form-catalogo" class="form-grid filters">
     <div class="full">
       <label for="q_cat">Buscar processo</label>
       <input type="text" id="q_cat" name="q" value="{{ q }}" placeholder="Ex: 041782, readaptacao, matricula, MP, COGEP..." autofocus>
@@ -17,7 +17,7 @@
     <div class="full">
       <label>Filtrar por Etiqueta</label>
       <div class="tag-picker">
-        <label class="tag-chip" style="--tag-color: var(--navy);">
+        <label class="tag-chip">
           <input type="radio" name="etiqueta_id" value="" class="auto-submit-cat" {% if not etiqueta_filtro %}checked{% endif %}>
           <span>Todas</span>
         </label>
@@ -126,7 +126,7 @@
       </div>
     </div>
 
-    <div class="btn-row" style="align-items:center;">
+    <div class="filter-options btn-row">
       <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
         <input type="checkbox" name="incluir_concluidos" value="1" {% if incluir_concluidos %}checked{% endif %}> Incluir concluídos
       </label>
@@ -181,7 +181,7 @@
           {% if p.etiquetas %}
           <div class="btn-row" style="margin:3px 0;">
             {% for et in p.etiquetas %}
-            <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
+            <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
               {{ et.nome }}{% if et.nome|lower == 'outros' and p.etiqueta_outros_texto %}: {{ p.etiqueta_outros_texto }}{% endif %}
             </span>
             {% endfor %}

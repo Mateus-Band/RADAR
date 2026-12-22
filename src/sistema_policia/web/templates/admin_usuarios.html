@@ -5,7 +5,7 @@
   <h1>Gestão da Equipe e Backup Local</h1>
   <form method="post" action="/admin/backup">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button type="submit" class="btn btn-ok">Gerar e Baixar Backup Completo (.tar.gz)</button>
+    <button type="submit" class="btn">Gerar e Baixar Backup Completo (.tar.gz)</button>
   </form>
 </div>
 
@@ -106,7 +106,7 @@
           {% if u.is_principal != 1 and u.id != usuario.id %}
           <form method="post" action="/admin/usuarios/{{ u.id }}/papel" class="inline-form" style="margin-top:4px;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <select name="papel" style="width:auto;padding:3px 6px;font-size:11px;">
+            <select name="papel" aria-label="Papel" style="width:auto;padding:3px 6px;font-size:11px;">
               <option value="ANALISTA" {% if u.papel == 'ANALISTA' %}selected{% endif %}>Analista</option>
               <option value="CATALOGADOR" {% if u.papel == 'CATALOGADOR' %}selected{% endif %}>Catalogador</option>
               <option value="ADMIN" {% if u.papel == 'ADMIN' %}selected{% endif %}>Administrador</option>
@@ -118,7 +118,7 @@
         <td>
           <form method="post" action="/admin/usuarios/{{ u.id }}/disponibilidade" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <select name="disponibilidade" style="width:auto;padding:4px 6px;font-size:12px;">
+            <select name="disponibilidade" aria-label="Disponibilidade" style="width:auto;padding:4px 6px;font-size:12px;">
               <option value="ATIVO" {% if u.disponibilidade == 'ATIVO' %}selected{% endif %}>Ativo</option>
               <option value="FERIAS" {% if u.disponibilidade == 'FERIAS' %}selected{% endif %}>Férias</option>
               <option value="AFASTADO" {% if u.disponibilidade == 'AFASTADO' %}selected{% endif %}>Afastado</option>
@@ -137,7 +137,7 @@
               {% endif %}
             {% else %}
               <span class="badge badge-normal">Inativa</span>
-              <button type="submit" class="btn btn-ok btn-sm">Reativar</button>
+              <button type="submit" class="btn btn-sm">Reativar</button>
             {% endif %}
           </form>
         </td>
@@ -147,7 +147,7 @@
           {% else %}
           <form method="post" action="/admin/usuarios/{{ u.id }}/senha" class="btn-row">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="password" name="nova_senha" placeholder="Nova senha" minlength="8" required style="width:140px;padding:4px 6px;">
+            <input type="password" name="nova_senha" aria-label="Nova senha" placeholder="Nova senha" minlength="8" required style="width:140px;padding:4px 6px;">
             <button type="submit" class="btn btn-secondary btn-sm">Trocar</button>
           </form>
           {% endif %}

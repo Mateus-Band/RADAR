@@ -4,126 +4,124 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}RADAR — Gabinete PC-CE{% endblock %}</title>
-  <link rel="icon" type="image/png" href="/static/brasao-ceara.png">
+  <link rel="icon" type="image/png" href="/static/brasao-pcce.png">
   <link rel="stylesheet" href="/static/styles.css?v={{ asset_version }}">
 </head>
 <body{% if usuario %} data-csrf="{{ csrf_token }}"{% endif %}>
   <header class="topbar">
-    {% if usuario %}
-    <a href="/painel" class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
-      <img src="/static/brasao-ceara.png" alt="Brasão do Estado do Ceará" class="topbar-crest">
-      <div class="topbar-brand-text">
-        <span class="topbar-brand-name">RADAR</span>
-        <small>Gabinete PC-CE</small>
+    <div class="topbar-inner">
+      {% if usuario %}
+      <a href="/painel" class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
+      {% else %}
+      <div class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
+      {% endif %}
+        <img src="/static/brasao-pcce.png" alt="Brasão da Polícia Civil do Ceará" class="topbar-crest">
+        <div class="topbar-brand-text">
+          <span class="topbar-brand-name">RADAR</span>
+          <small>Gabinete PC-CE</small>
+        </div>
+      {% if usuario %}</a>{% else %}</div>{% endif %}
+      {% if usuario %}
+      <div class="topbar-user">
+        <button type="button" id="btn-abrir-busca" class="btn-edit-mode" title="Busca global rápida (Ctrl+K ou /)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          Buscar <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
+        {% if usuario.papel == 'ADMIN' %}
+          {% if modo_edicao %}
+          <span class="badge-edit-active">Modo Edição ativo</span>
+          <form method="post" action="/admin/modo-edicao" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="ativo" value="0">
+            <input type="hidden" name="next_url" value="{{ request.url.path }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Sair da Edição</button>
+          </form>
+          {% else %}
+          <form method="post" action="/admin/modo-edicao" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="ativo" value="1">
+            <input type="hidden" name="next_url" value="{{ request.url.path }}">
+            <button type="submit" class="btn-edit-mode">Modo Edição</button>
+          </form>
+          {% endif %}
+        {% endif %}
+        <a href="/notificacoes" class="notif-bell" title="Central de Notificações">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zm5 10a2.5 2.5 0 0 0 4 0"/></svg>
+          <span>Notificações</span>
+          <span id="notif-badge" class="notif-count {% if nao_lidas == 0 %}zero{% endif %}">{{ nao_lidas }}</span>
+        </a>
+        <a href="/minha-conta" class="account-link" title="Minha conta">
+          <strong>{{ usuario.nome_completo }}</strong> ({{ papel_labels.get(usuario.papel, usuario.papel) }})
+        </a>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
+        </form>
       </div>
-    </a>
-    {% else %}
-    <div class="topbar-brand" title="RADAR — Registro Administrativo de Despachos, Andamentos e Responsáveis">
-      <img src="/static/brasao-ceara.png" alt="Brasão do Estado do Ceará" class="topbar-crest">
-      <div class="topbar-brand-text">
-        <span class="topbar-brand-name">RADAR</span>
-        <small>Gabinete PC-CE</small>
-      </div>
+      {% endif %}
     </div>
-    {% endif %}
-
     {% if usuario %}
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="Navegação principal">
       {% if usuario.papel == 'ADMIN' %}
-      <a href="/painel" class="{% if request.url.path.startswith('/painel') %}active{% endif %}">Painel Gabinete</a>
-      <a href="/despachos" class="{% if request.url.path.startswith('/despachos') %}active{% endif %}">Despachos</a>
-      <a href="/catalogo" class="{% if request.url.path.startswith('/catalogo') %}active{% endif %}">Catálogo &amp; Busca</a>
+      <a href="/painel" {% if request.url.path.startswith('/painel') %}aria-current="page"{% endif %}>Painel Gabinete</a>
+      <a href="/despachos" {% if request.url.path.startswith('/despachos') %}aria-current="page"{% endif %}>Despachos</a>
+      <a href="/catalogo" {% if request.url.path.startswith('/catalogo') %}aria-current="page"{% endif %}>Catálogo &amp; Busca</a>
         {% if modo_edicao %}
-      <a href="/triagem" class="{% if request.url.path.startswith('/triagem') %}active{% endif %}">Triagem / Entrada</a>
-      <a href="/minha-fila" class="{% if request.url.path.startswith('/minha-fila') %}active{% endif %}">Minha Fila</a>
-      <a href="/admin/etiquetas" class="{% if request.url.path.startswith('/admin/etiquetas') %}active{% endif %}">Etiquetas</a>
-      <a href="/admin/setores" class="{% if request.url.path.startswith('/admin/setores') %}active{% endif %}">Setores</a>
-      <a href="/admin/usuarios" class="{% if request.url.path.startswith('/admin/usuarios') %}active{% endif %}">Equipe &amp; Backup</a>
-      <a href="/admin/auditoria" class="{% if request.url.path.startswith('/admin/auditoria') %}active{% endif %}">Auditoria</a>
+      <a href="/triagem" {% if request.url.path.startswith('/triagem') %}aria-current="page"{% endif %}>Triagem / Entrada</a>
+      <a href="/minha-fila" {% if request.url.path.startswith('/minha-fila') %}aria-current="page"{% endif %}>Minha Fila</a>
+      <a href="/admin/etiquetas" {% if request.url.path.startswith('/admin/etiquetas') %}aria-current="page"{% endif %}>Etiquetas</a>
+      <a href="/admin/setores" {% if request.url.path.startswith('/admin/setores') %}aria-current="page"{% endif %}>Setores</a>
+      <a href="/admin/usuarios" {% if request.url.path.startswith('/admin/usuarios') %}aria-current="page"{% endif %}>Equipe &amp; Backup</a>
+      <a href="/admin/auditoria" {% if request.url.path.startswith('/admin/auditoria') %}aria-current="page"{% endif %}>Auditoria</a>
         {% endif %}
       {% else %}
-      <a href="/painel" class="{% if request.url.path.startswith('/painel') %}active{% endif %}">Painel Gabinete</a>
-      <a href="/triagem" class="{% if request.url.path.startswith('/triagem') %}active{% endif %}">Triagem / Entrada</a>
-      <a href="/minha-fila" class="{% if request.url.path.startswith('/minha-fila') %}active{% endif %}">Minha Fila</a>
-      <a href="/despachos" class="{% if request.url.path.startswith('/despachos') %}active{% endif %}">Despachos</a>
-      <a href="/catalogo" class="{% if request.url.path.startswith('/catalogo') %}active{% endif %}">Catálogo &amp; Busca</a>
+      <a href="/painel" {% if request.url.path.startswith('/painel') %}aria-current="page"{% endif %}>Painel Gabinete</a>
+      <a href="/triagem" {% if request.url.path.startswith('/triagem') %}aria-current="page"{% endif %}>Triagem / Entrada</a>
+      <a href="/minha-fila" {% if request.url.path.startswith('/minha-fila') %}aria-current="page"{% endif %}>Minha Fila</a>
+      <a href="/despachos" {% if request.url.path.startswith('/despachos') %}aria-current="page"{% endif %}>Despachos</a>
+      <a href="/catalogo" {% if request.url.path.startswith('/catalogo') %}aria-current="page"{% endif %}>Catálogo &amp; Busca</a>
       {% endif %}
     </nav>
-
-    <div class="topbar-user">
-      <button type="button" id="btn-abrir-busca" class="btn-edit-mode" title="Busca global rápida (Ctrl+K ou /)">
-        Buscar <kbd class="kbd-hint">Ctrl+K</kbd>
-      </button>
-      {% if usuario.papel == 'ADMIN' %}
-        {% if modo_edicao %}
-        <span class="badge-edit-active">Modo Edição ativo</span>
-        <form method="post" action="/admin/modo-edicao" class="inline-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="hidden" name="ativo" value="0">
-          <input type="hidden" name="next_url" value="{{ request.url.path }}">
-          <button type="submit" class="btn btn-secondary btn-sm">Sair da Edição</button>
-        </form>
-        {% else %}
-        <form method="post" action="/admin/modo-edicao" class="inline-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="hidden" name="ativo" value="1">
-          <input type="hidden" name="next_url" value="{{ request.url.path }}">
-          <button type="submit" class="btn-edit-mode">Modo Edição</button>
-        </form>
-        {% endif %}
-      {% endif %}
-      <a href="/notificacoes" class="notif-bell" title="Central de Notificações">
-        <span>Notificações</span>
-        <span id="notif-badge" class="notif-count {% if nao_lidas == 0 %}zero{% endif %}">{{ nao_lidas }}</span>
-      </a>
-      <a href="/minha-conta" style="color:#f2faf4;" title="Minha conta">
-        <strong>{{ usuario.nome_completo }}</strong> ({{ papel_labels.get(usuario.papel, usuario.papel) }})
-      </a>
-      <form method="post" action="/logout" class="inline-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
-      </form>
-    </div>
     {% endif %}
   </header>
 
   <main class="container">
     {% for f in flashes %}
-      <div class="flash flash-{{ f.tipo }}">{{ f.texto }}</div>
+      <div class="flash flash-{{ f.tipo }}" role="status">{{ f.texto }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
 
   {% if usuario %}
-  <div id="quick-search-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="qs-title">
+  <dialog id="quick-search-modal" class="modal-backdrop" aria-labelledby="qs-title">
     <div class="modal-card">
       <div class="page-header" style="margin-bottom:10px;">
         <h2 id="qs-title" style="margin:0;font-size:17px;">Busca Rápida no RADAR</h2>
         <button type="button" id="btn-fechar-busca" class="btn btn-secondary btn-sm">Esc</button>
       </div>
       <form method="get" action="/catalogo" id="qs-form" style="margin-bottom:10px;">
-        <input type="text" id="qs-input" name="q" placeholder="Digite NUP (mesmo parcial), resumo, interessado, etiqueta ou termo do PDF..." autocomplete="off">
+        <input type="text" id="qs-input" aria-label="Busca rápida" name="q" placeholder="Digite NUP (mesmo parcial), resumo, interessado, etiqueta ou termo do PDF..." autocomplete="off">
         <label class="text-sm" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:500;">
           <input type="checkbox" id="qs-incluir-concluidos" name="incluir_concluidos" value="1" style="width:auto;margin:0;">
           Incluir concluídos
         </label>
       </form>
-      <div id="qs-results" class="qs-results">
+      <div id="qs-results" class="qs-results" aria-live="polite">
         <p class="muted text-sm">Digite pelo menos 2 caracteres para pesquisar em todo o catálogo acessível.</p>
       </div>
       <div style="margin-top:10px;text-align:right;">
         <a href="/catalogo" id="qs-ver-todos" class="btn btn-secondary btn-sm">Abrir Catálogo Completo</a>
       </div>
     </div>
-  </div>
-  <div id="alerta-prazo-modal" class="modal-backdrop" style="display:none;z-index:11000;" role="dialog" aria-modal="true" aria-labelledby="alerta-modal-titulo">
+  </dialog>
+  <dialog id="alerta-prazo-modal" class="modal-backdrop" aria-labelledby="alerta-modal-titulo">
     <div class="modal-card alerta-modal-card">
       <div id="alerta-modal-header" class="alerta-modal-header critico">
         <div class="page-header" style="margin-bottom:0;">
           <div>
             <span id="alerta-modal-sev" class="badge badge-urgente">PRAZO CRÍTICO</span>
             <span id="alerta-modal-cont" class="text-sm" style="margin-left:8px;opacity:0.95;"></span>
-            <h2 id="alerta-modal-titulo" style="margin:6px 0 0;font-size:18px;color:#fff;"></h2>
+            <h2 id="alerta-modal-titulo" class="alerta-titulo"></h2>
           </div>
           <div class="btn-row">
             <button type="button" id="btn-alerta-som" class="btn btn-secondary btn-sm" title="Tocar som novamente">Som</button>
@@ -142,17 +140,17 @@
         <div style="border-top:1px solid var(--border);padding-top:12px;">
           <label for="alerta-comentario-input">Comentário de atualização *</label>
           <textarea id="alerta-comentario-input" rows="3" minlength="5" placeholder="Ex: Já solicitei informações ao departamento e vou finalizar o despacho hoje à tarde..."></textarea>
-          <div id="alerta-soneca-erro" class="flash flash-erro" style="display:none;margin:8px 0 0;"></div>
+          <div id="alerta-soneca-erro" role="alert" class="flash flash-erro" style="display:none;margin:8px 0 0;"></div>
           <div class="btn-row" style="margin-top:10px;justify-content:flex-end;">
             <span class="muted text-sm" style="margin-right:auto;">Adiar alerta:</span>
             <button type="button" class="btn btn-secondary btn-sm btn-alerta-soneca" data-soneca="2h">Adiar 2h</button>
             <button type="button" class="btn btn-secondary btn-sm btn-alerta-soneca" data-soneca="4h">Adiar 4h</button>
-            <button type="button" class="btn btn-ok btn-sm btn-alerta-soneca" data-soneca="amanha">Até amanhã (08h)</button>
+            <button type="button" class="btn btn-sm btn-alerta-soneca" data-soneca="amanha">Até amanhã (08h)</button>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
   <script src="/static/app.js?v={{ asset_version }}"></script>
   {% endif %}

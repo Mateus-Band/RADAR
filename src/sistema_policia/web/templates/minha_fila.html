@@ -5,7 +5,7 @@
   <h1>Minha Fila de Processos</h1>
   <form method="get" action="/minha-fila" class="btn-row">
     <input type="hidden" name="filtro" value="{{ filtro }}">
-    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por NUP ou palavra-chave..." style="width:280px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por NUP ou palavra-chave..." aria-label="Buscar na minha fila">
     <button type="submit" class="btn">Filtrar</button>
     {% if q %}
       <a href="/minha-fila?filtro={{ filtro }}" class="btn btn-secondary">Limpar</a>
@@ -57,7 +57,7 @@
           {% if p.etiquetas %}
           <div class="btn-row" style="margin:3px 0;">
             {% for et in p.etiquetas %}
-            <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
+            <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
               {{ et.nome }}{% if et.nome|lower == 'outros' and p.etiqueta_outros_texto %}: {{ p.etiqueta_outros_texto }}{% endif %}
             </span>
             {% endfor %}

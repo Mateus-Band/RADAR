@@ -76,7 +76,6 @@
       var link = document.createElement("a");
       link.href = "/processos/" + payload.processo_id;
       link.textContent = "Abrir processo";
-      link.style.color = "#f5e2b8";
       link.style.display = "inline-block";
       link.style.marginTop = "4px";
       el.appendChild(link);
@@ -96,6 +95,7 @@
         var alvo = btn.getAttribute("data-tab-target");
         botoes.forEach(function (b) {
           b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", String(b === btn));
         });
         document.querySelectorAll(".tab-panel").forEach(function (panel) {
           panel.style.display = panel.id === alvo ? "block" : "none";
@@ -501,7 +501,9 @@
 
     function destacarLinhaAnalista(id) {
       linhas.forEach(function (tr) {
-        tr.classList.toggle("selecionado", tr.getAttribute("data-analista-id") === String(id));
+        var selecionado = tr.dataset.analistaId === String(id);
+        tr.classList.toggle("selecionado", selecionado);
+        tr.querySelector(".analista-nome").setAttribute("aria-pressed", String(selecionado));
       });
     }
 
@@ -516,6 +518,7 @@
     });
 
     if (selectAnalista) {
+      destacarLinhaAnalista(selectAnalista.value);
       selectAnalista.addEventListener("change", function () {
         destacarLinhaAnalista(selectAnalista.value);
       });
@@ -839,13 +842,13 @@
     var timer = null;
 
     function abrir() {
-      modal.style.display = "flex";
+      modal.showModal();
       input.focus();
       input.select();
     }
 
     function fechar() {
-      modal.style.display = "none";
+      modal.close();
     }
 
     if (btnAbrir) btnAbrir.addEventListener("click", abrir);
@@ -855,17 +858,14 @@
     });
 
     document.addEventListener("keydown", function (e) {
+      if (document.querySelector("dialog[open]:not(#quick-search-modal)")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (modal.style.display === "none") abrir();
+        if (!modal.open) abrir();
         else fechar();
         return;
       }
-      if (e.key === "Escape" && modal.style.display !== "none") {
-        fechar();
-        return;
-      }
-      if (e.key === "/" && modal.style.display === "none") {
+      if (e.key === "/" && !modal.open) {
         var tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
           e.preventDefault();
@@ -1025,13 +1025,13 @@
     if (!modal || !btnAbrir) return;
 
     function abrir() {
-      modal.style.display = "flex";
+      modal.showModal();
       var sel = document.getElementById("despacho_setor_id");
       if (sel) sel.focus();
     }
 
     function fechar() {
-      modal.style.display = "none";
+      modal.close();
     }
 
     btnAbrir.addEventListener("click", abrir);
@@ -1039,11 +1039,6 @@
     if (btnCancelar) btnCancelar.addEventListener("click", fechar);
     modal.addEventListener("click", function (e) {
       if (e.target === modal) fechar();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.style.display !== "none") {
-        fechar();
-      }
     });
   }
 
@@ -1126,7 +1121,7 @@
             var modal = document.getElementById("alerta-prazo-modal");
             somPendenteNivel = null;
             atualizarBotaoSomPendente(false);
-            if (modal && modal.style.display !== "none") {
+            if (modal && modal.open) {
               emitirBipsNoCtx(ctx, nivel);
             }
           }
@@ -1136,7 +1131,7 @@
         var modalOk = document.getElementById("alerta-prazo-modal");
         somPendenteNivel = null;
         atualizarBotaoSomPendente(false);
-        if (modalOk && modalOk.style.display !== "none") {
+        if (modalOk && modalOk.open) {
           emitirBipsNoCtx(ctx, nivelOk);
         }
       }
@@ -1249,7 +1244,7 @@
 
     function exibirModalAtual(tocarAudio) {
       if (!fila.length) {
-        modal.style.display = "none";
+        modal.close();
         return;
       }
       if (indiceAtual >= fila.length) indiceAtual = 0;
@@ -1273,7 +1268,7 @@
       if (comentEl) comentEl.value = "";
       limparErro();
 
-      modal.style.display = "flex";
+      modal.showModal();
       if (tocarAudio) {
         tocarSomAlerta(al.nivel);
       }
@@ -1287,7 +1282,7 @@
         fila = data.alertas || [];
         indiceAtual = 0;
         if (!fila.length) {
-          modal.style.display = "none";
+          modal.close();
           return;
         }
         var jaMinimizou = sessionStorage.getItem("pcce_alerta_min_" + (fila[0].chave || "")) === "1";
@@ -1307,12 +1302,16 @@
     }
 
     if (btnMin) {
+      modal.addEventListener("cancel", function (event) {
+        event.preventDefault();
+        btnMin.click();
+      });
       btnMin.addEventListener("click", function () {
         var al = fila[indiceAtual];
         if (al && al.chave) {
           sessionStorage.setItem("pcce_alerta_min_" + al.chave, "1");
         }
-        modal.style.display = "none";
+        modal.close();
       });
     }
 
@@ -1413,7 +1412,31 @@
     });
   }
 
+  // Exibe o cabeçalho junto de cada valor quando a tabela passa a uma coluna.
+  function prepararTabelas() {
+    document.querySelectorAll("main table").forEach(function (table) {
+      if (!table.tHead || !table.tHead.rows.length) return;
+      var cabecalhos = table.tHead.rows[0].cells;
+      table.querySelectorAll("tbody tr").forEach(function (linha) {
+        Array.from(linha.cells).forEach(function (celula, indice) {
+          if (celula.colSpan > 1 || !cabecalhos[indice]) return;
+          var titulo = cabecalhos[indice].textContent.trim();
+          if (titulo) celula.dataset.titulo = titulo;
+        });
+      });
+      table.classList.add("tabela-adaptavel");
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    prepararTabelas();
+    var linkAtual = document.querySelector(".nav-links [aria-current]");
+    if (linkAtual) {
+      var nav = linkAtual.parentElement;
+      new ResizeObserver(function () {
+        nav.scrollLeft = linkAtual.offsetLeft - (nav.clientWidth - linkAtual.offsetWidth) / 2;
+      }).observe(nav);
+    }
     iniciarDesbloqueioAudio();
     iniciarDatasBR();
     iniciarConfirmacoes();

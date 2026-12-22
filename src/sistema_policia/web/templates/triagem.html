@@ -13,7 +13,7 @@
 </div>
 
 {% if atualizacoes_pendentes %}
-<div class="card" style="border-left:4px solid var(--warn);background:#fffbeb;">
+<div class="card aviso-pendente">
   <h3>Confirmação de Atualização de Processos Já Catalogados ({{ atualizacoes_pendentes|length }})</h3>
   {% for pend in atualizacoes_pendentes %}
   <div class="alert-retorno" style="margin-bottom:8px;">
@@ -29,7 +29,7 @@
     <div class="btn-row">
       <form method="post" action="/triagem/pendentes/{{ pend.id }}/confirmar" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="btn btn-ok btn-sm">Sim, atualizar</button>
+        <button type="submit" class="btn btn-sm">Sim, atualizar</button>
       </form>
       <form method="post" action="/triagem/pendentes/{{ pend.id }}/cancelar" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -43,9 +43,9 @@
 
 <details class="card upload-drawer" {% if not fila_triagem %}open{% endif %}>
   <summary>+ Novo PDF / Entrada Unitária ou em Lote</summary>
-  <div class="tab-bar" role="tablist" style="margin-top:12px;">
-    <button type="button" class="tab-btn active" data-tab-target="painel-unitario">Entrada Unitária</button>
-    <button type="button" class="tab-btn" data-tab-target="painel-lote">Entrada em Lote</button>
+  <div class="tab-bar" role="group" aria-label="Modo de entrada" style="margin-top:12px;">
+    <button type="button" class="tab-btn active" aria-pressed="true" data-tab-target="painel-unitario">Entrada Unitária</button>
+    <button type="button" class="tab-btn" aria-pressed="false" data-tab-target="painel-lote">Entrada em Lote</button>
   </div>
 
   <!-- MODO UNITÁRIO (1 PDF em 1 passo com prévia imediata) -->
@@ -60,10 +60,10 @@
         <div>
           <div id="dropzone-unitario" class="dropzone" style="margin-bottom:10px;">
             <p style="margin:0 0 8px;">Selecione ou arraste <strong>1 arquivo PDF</strong> do Suite para leitura imediata:</p>
-            <input type="file" id="arquivo-unitario-input" name="arquivos" accept=".pdf,application/pdf" required>
-            <div id="preview-status" class="muted text-sm" style="margin-top:8px;"></div>
+            <input type="file" aria-label="PDF do Suite" id="arquivo-unitario-input" name="arquivos" accept=".pdf,application/pdf" required>
+            <div id="preview-status" role="status" class="muted text-sm" style="margin-top:8px;"></div>
           </div>
-          <iframe id="preview-pdf-frame" class="pdf-frame" style="height:460px;display:none;" title="Prévia local do PDF"></iframe>
+          <iframe id="preview-pdf-frame" class="pdf-frame" style="display:none;" title="Prévia local do PDF"></iframe>
         </div>
 
         <div>
@@ -73,7 +73,7 @@
               <span id="preview-retorno-desc" class="text-sm"></span>
             </div>
             <div class="btn-row">
-              <button type="button" id="btn-unitario-sim" class="btn btn-ok btn-sm">Sim</button>
+              <button type="button" id="btn-unitario-sim" class="btn btn-sm">Sim</button>
               <button type="button" id="btn-unitario-cancelar" class="btn btn-secondary btn-sm">Cancelar</button>
               <button type="button" id="btn-unitario-devolver" class="btn btn-sm" style="display:none;">Selecionar último responsável</button>
             </div>
@@ -162,7 +162,7 @@
             <div>
               <label for="responsavel_id_upload">Responsável pela Análise</label>
               <div class="btn-row">
-                <select id="responsavel_id_upload" name="responsavel_id" style="flex:1;">
+                <select id="responsavel_id_upload" name="responsavel_id">
                   <option value="">Deixar na fila de triagem</option>
                   {% for a in carga %}
                   <option value="{{ a.id }}">{{ a.nome_completo }}{% if a.papel == 'ADMIN' %} (ADM){% endif %} ({{ a.total_abertos }} abertos{% if a.disponibilidade != 'ATIVO' %} - {{ a.disponibilidade }}{% endif %})</option>
@@ -180,7 +180,7 @@
           </div>
 
           <div class="btn-row" style="margin-top:12px;">
-            <button type="submit" id="btn-unitario-submit" class="btn btn-ok">Catalogar Processo</button>
+            <button type="submit" id="btn-unitario-submit" class="btn">Catalogar Processo</button>
             <button type="button" id="btn-unitario-limpar" class="btn btn-secondary">Limpar / Cancelar PDF</button>
           </div>
           <div id="unit-semelhantes-box" class="similar-box" style="display:none;margin-top:12px;"></div>
@@ -196,7 +196,7 @@
       <input type="hidden" name="modo" value="lote">
       <div id="pdf-dropzone" class="dropzone">
         <p style="margin:0 0 8px;">Arraste aqui vários arquivos PDF do Suite para catalogar em lote na fila abaixo:</p>
-        <input type="file" id="arquivos-input" name="arquivos" accept=".pdf,application/pdf" multiple required>
+        <input type="file" aria-label="PDFs para entrada em lote" id="arquivos-input" name="arquivos" accept=".pdf,application/pdf" multiple required>
         <div id="arquivos-lista" class="muted text-sm" style="margin-top:8px;"></div>
       </div>
       <p class="muted text-sm" style="margin:8px 0 12px;">
@@ -380,7 +380,7 @@
         <div class="full">
           <label for="responsavel_id_dist">Responsável</label>
           <div class="btn-row">
-            <select id="responsavel_id_dist" name="responsavel_id" required style="flex:1;">
+            <select id="responsavel_id_dist" name="responsavel_id" required>
               <option value="">-- Selecione o responsável --</option>
               {% for a in carga %}
               <option value="{{ a.id }}" {% if selecionado.responsavel_id == a.id %}selected{% endif %}>
@@ -403,7 +403,7 @@
       </div>
 
       <div class="btn-row" style="margin-top:12px;">
-        <button type="submit" class="btn btn-ok" title="Atalho: Ctrl+Enter">Confirmar Distribuição e Ir para o Próximo (Ctrl+Enter)</button>
+        <button type="submit" class="btn" title="Atalho: Ctrl+Enter">Confirmar Distribuição e Ir para o Próximo (Ctrl+Enter)</button>
         <a href="/processos/{{ selecionado.id }}" class="btn btn-secondary">Abrir Ficha Completa</a>
       </div>
     </form>
@@ -454,7 +454,7 @@
     </div>
 
     <div style="margin-top:16px;">
-      <h4 style="margin:0 0 6px;color:var(--navy);">Quadro ao Vivo da Equipe (clique para selecionar)</h4>
+      <h4 style="margin:0 0 6px;color:var(--primary);">Quadro ao Vivo da Equipe (clique para selecionar)</h4>
       <div style="max-height:240px;overflow-y:auto;">
         <table>
           <thead>
@@ -470,7 +470,7 @@
             {% for a in carga %}
             {% set cn = carga_nivel(a.total_abertos, a.total_atrasados, a.total_urgentes) %}
             <tr class="clicavel" data-analista-id="{{ a.id }}">
-              <td>{{ a.nome_completo }}{% if a.papel == 'ADMIN' %} <span class="badge badge-info">ADM</span>{% endif %}</td>
+              <td><button type="button" class="analista-nome">{{ a.nome_completo }}</button>{% if a.papel == 'ADMIN' %} <span class="badge badge-info">ADM</span>{% endif %}</td>
               <td>
                 {% if a.disponibilidade == 'ATIVO' %}
                   <span class="badge badge-ok">Ativo</span>
@@ -492,7 +492,7 @@
     </div>
   </div>
   {% else %}
-  <div class="card" style="grid-column: span 2;">
+  <div class="card triagem-vazia">
     <h3>Nenhum processo selecionado</h3>
     <p class="muted">Suba novos PDFs acima ou aguarde novas entradas para distribuir.</p>
   </div>

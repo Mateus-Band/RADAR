@@ -21,7 +21,7 @@
     {% if proc.etiquetas %}
     <div class="btn-row" style="margin-top:6px;">
       {% for et in proc.etiquetas %}
-      <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
+      <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
         {{ et.nome }}{% if et.nome|lower == 'outros' and proc.etiqueta_outros_texto %}: {{ proc.etiqueta_outros_texto }}{% endif %}
       </span>
       {% endfor %}
@@ -120,7 +120,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="next_url" value="/processos/{{ proc.id }}">
         <input type="text" name="observacao_retorno" placeholder="Observação do retorno (opcional)..." style="flex:1;min-width:180px;">
-        <button type="submit" class="btn btn-ok btn-sm">Registrar Retorno</button>
+        <button type="submit" class="btn btn-sm">Registrar Retorno</button>
       </form>
       {% endif %}
     </div>
@@ -339,7 +339,7 @@
 </div>
 
 {% if usuario.papel != 'ADMIN' or modo_edicao %}
-<div id="modal-despachar" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="despachar-modal-titulo">
+<dialog id="modal-despachar" class="modal-backdrop" aria-labelledby="despachar-modal-titulo">
   <div class="modal-card" style="max-width:560px;">
     <div class="page-header" style="margin-bottom:10px;">
       <h2 id="despachar-modal-titulo" style="margin:0;font-size:18px;">Despachar Processo para Outro Setor</h2>
@@ -379,13 +379,13 @@
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" id="btn-cancelar-despachar" class="btn btn-secondary">Cancelar</button>
-        <button type="submit" class="btn btn-ok">Confirmar Despacho</button>
+        <button type="submit" class="btn">Confirmar Despacho</button>
       </div>
     </form>
     {% else %}
     <div class="flash flash-erro">Nenhum setor ativo configurado. Peça a um Administrador para cadastrar setores em <strong>Setores</strong>.</div>
     {% endif %}
   </div>
-</div>
+</dialog>
 {% endif %}
 {% endblock %}

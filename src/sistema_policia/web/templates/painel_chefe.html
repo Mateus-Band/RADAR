@@ -5,19 +5,19 @@
   <h1>Painel do Chefe de Gabinete</h1>
   <div class="btn-row">
     <form method="get" action="/painel" class="btn-row">
-      <input type="text" name="q" value="{{ q }}" placeholder="Buscar NUP, interessado ou termo dentro do PDF..." style="width:320px;">
+      <input type="text" name="q" value="{{ q }}" placeholder="Buscar NUP, interessado ou termo dentro do PDF..." aria-label="Buscar no painel">
       <button type="submit" class="btn">Buscar</button>
       {% if q or responsavel_id_filtro %}
         <a href="/painel" class="btn btn-secondary">Limpar</a>
       {% endif %}
     </form>
     {% if usuario.papel != 'ADMIN' or modo_edicao %}
-    <a href="/triagem" class="btn btn-ok">+ Entrada / Triagem</a>
+    <a href="/triagem" class="btn btn-secondary">+ Entrada / Triagem</a>
     {% endif %}
   </div>
 </div>
 
-<div class="kpi-grid">
+<div class="kpi-grid kpi-painel">
   <div class="kpi-card aviso">
     <div class="kpi-label">Aguardando Distribuição</div>
     <div class="kpi-value">{{ resumo.aguardando_distribuicao }}</div>
@@ -77,7 +77,7 @@
       {% for p in aguardando %}
       <tr>
         <td>
-          <strong>{{ p.nup }}</strong>
+          <strong class="nup-code">{{ p.nup }}</strong>
           {% if p.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
           {% if p.origem_tipo %}<span class="badge badge-demanda-{{ p.origem_tipo|lower }}">{{ origem_tipo_labels.get(p.origem_tipo, p.origem_tipo) }}</span>{% endif %}
           {% if p.foi_retorno %}<span class="badge badge-retorno">Retorno {{ p.qtd_entradas }}ª</span>{% endif %}
@@ -111,7 +111,7 @@
 </div>
 {% endif %}
 
-<div class="grid-2">
+<div class="grid-2 painel-equipe">
   <div class="card">
     <h2>Carga da Equipe de Analistas ({{ carga|length }})</h2>
     <table>
@@ -138,7 +138,7 @@
             {% if usuario.papel == 'ADMIN' and modo_edicao %}
             <form method="post" action="/painel/analistas/{{ a.id }}/disponibilidade" class="inline-form">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <select name="disponibilidade" style="width:auto;padding:4px 6px;font-size:12px;">
+              <select name="disponibilidade" aria-label="Disponibilidade de {{ a.nome_completo }}">
                 <option value="ATIVO" {% if a.disponibilidade == 'ATIVO' %}selected{% endif %}>Ativo</option>
                 <option value="FERIAS" {% if a.disponibilidade == 'FERIAS' %}selected{% endif %}>Férias</option>
                 <option value="AFASTADO" {% if a.disponibilidade == 'AFASTADO' %}selected{% endif %}>Afastado</option>
@@ -198,7 +198,7 @@
             {% if p.etiquetas %}
             <div class="btn-row" style="margin:3px 0;">
               {% for et in p.etiquetas %}
-              <span class="badge tag-badge" style="background:{{ et.cor }};color:#fff;">
+              <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
                 {{ et.nome }}{% if et.nome|lower == 'outros' and p.etiqueta_outros_texto %}: {{ p.etiqueta_outros_texto }}{% endif %}
               </span>
               {% endfor %}
@@ -227,12 +227,12 @@
   </div>
 </div>
 
-<div class="card" style="margin-top:16px;">
+<div class="card">
   <div class="page-header" style="margin-bottom:10px;">
     <h2 style="margin:0;">Resumo Geral do Sistema</h2>
     <a href="/catalogo?incluir_concluidos=1" class="btn btn-secondary btn-sm">Consultar Todos os Processos</a>
   </div>
-  <div class="kpi-grid" style="margin-bottom:0;">
+  <div class="kpi-grid kpi-resumo">
     <div class="kpi-card">
       <div class="kpi-label">Cadastrados no Mês</div>
       <div class="kpi-value">{{ resumo.entradas_mes }}</div>

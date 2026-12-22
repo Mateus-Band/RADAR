@@ -6,7 +6,7 @@
   <a href="/triagem" class="btn btn-secondary">Voltar à Triagem</a>
 </div>
 
-<div class="grid-2">
+<div class="grid-2 admin-grid">
   <div class="card">
     <h2>Nova Etiqueta</h2>
     <p class="muted text-sm">As etiquetas facilitam a catalogação na triagem e os filtros de busca do gabinete.</p>
@@ -54,14 +54,14 @@
               <span class="tag-chip-preview" style="--tag-color: {{ et.cor }};">{{ et.nome }}</span>
               <input
                 type="text"
-                name="nome"
+                name="nome" aria-label="Nome"
                 value="{{ et.nome }}"
                 required
                 minlength="2"
                 style="width:180px;padding:4px 8px;"
                 {% if et.sistema == 1 %}readonly title="Etiqueta de sistema protegida"{% endif %}
               >
-              <select name="cor" style="width:auto;padding:4px 6px;font-size:12px;">
+              <select name="cor" aria-label="Cor" style="width:auto;padding:4px 6px;font-size:12px;">
                 {% for hex_cor, nome_cor in cores_etiquetas %}
                 <option value="{{ hex_cor }}" {% if et.cor == hex_cor %}selected{% endif %}>{{ nome_cor }}</option>
                 {% endfor %}
@@ -83,7 +83,7 @@
                     <button type="submit" class="btn btn-secondary btn-sm">Desativar</button>
                   {% else %}
                     <span class="badge badge-normal">Inativa</span>
-                    <button type="submit" class="btn btn-ok btn-sm">Reativar</button>
+                    <button type="submit" class="btn btn-sm">Reativar</button>
                   {% endif %}
                 </form>
                 <form method="post" action="/admin/etiquetas/{{ et.id }}/excluir" class="inline-form" data-confirm="Excluir definitivamente a etiqueta '{{ et.nome }}'? Ela será removida dos processos vinculados.">
