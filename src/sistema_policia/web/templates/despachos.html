@@ -88,20 +88,19 @@
             <a href="/processos/{{ d.processo_id }}" class="nup-code">{{ d.nup }}</a>
             <button type="button" class="btn-copy-nup" data-nup="{{ d.nup }}" title="Copiar NUP">Copiar</button>
             {% if d.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
-            {% if d.origem_tipo %}<span class="badge badge-demanda-{{ d.origem_tipo|lower }}">{{ origem_tipo_labels.get(d.origem_tipo, d.origem_tipo) }}</span>{% endif %}
           </div>
           <div><strong>{{ d.resumo_gabinete or d.assunto }}</strong></div>
           <div class="muted text-sm">Resp.: {{ d.responsavel_nome or "Não atribuído" }}</div>
         </td>
         <td>
-          <div><strong>{{ d.setor_nome_snapshot }}</strong>{% if d.setor_sigla %} <span class="badge badge-info">{{ d.setor_sigla }}</span>{% endif %}</div>
+          <div><strong>{{ d.setor_nome_snapshot }}</strong>{% if d.setor_sigla %} <span class="muted text-sm">({{ d.setor_sigla }})</span>{% endif %}</div>
           <div class="muted text-sm">Saída: {{ d.despachado_em|data_br }}</div>
           <div class="muted text-sm">Por: {{ d.despachado_por_nome or "—" }}</div>
         </td>
         <td>{{ d.anotacao }}</td>
         <td>
           {% if d.prazo_retorno %}
-            <span class="badge badge-{{ ph.classe }}">{{ ph.texto }}</span>
+            <span class="{{ 'muted' if ph.classe == 'normal' else 'badge badge-' ~ ph.classe }}">{{ ph.texto }}</span>
           {% else %}
             <span class="muted">Sem prazo</span>
           {% endif %}

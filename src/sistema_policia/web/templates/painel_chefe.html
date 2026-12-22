@@ -5,6 +5,7 @@
   <h1>Painel do Chefe de Gabinete</h1>
   <div class="btn-row">
     <form method="get" action="/painel" class="btn-row">
+      {% if responsavel_id_filtro %}<input type="hidden" name="responsavel_id" value="{{ responsavel_id_filtro }}">{% endif %}
       <input type="text" name="q" value="{{ q }}" placeholder="Buscar NUP, interessado ou termo dentro do PDF..." aria-label="Buscar no painel">
       <button type="submit" class="btn">Buscar</button>
       {% if q or responsavel_id_filtro %}
@@ -79,16 +80,15 @@
         <td>
           <strong class="nup-code">{{ p.nup }}</strong>
           {% if p.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
-          {% if p.origem_tipo %}<span class="badge badge-demanda-{{ p.origem_tipo|lower }}">{{ origem_tipo_labels.get(p.origem_tipo, p.origem_tipo) }}</span>{% endif %}
           {% if p.foi_retorno %}<span class="badge badge-retorno">Retorno {{ p.qtd_entradas }}ª</span>{% endif %}
         </td>
         <td>
           <div><strong>{{ p.resumo_gabinete or p.assunto }}</strong></div>
-          {% if p.resumo_gabinete %}<div class="muted text-sm">Suite: {{ p.assunto }}</div>{% else %}<span class="badge badge-warn">Pendente de resumo</span>{% endif %}
+          {% if not p.resumo_gabinete %}<span class="badge badge-warn">Pendente de resumo</span>{% endif %}
           <div class="muted text-sm">{{ p.interessado or "—" }}</div>
         </td>
         <td>
-          <span class="badge badge-{{ p.prioridade|lower }}">{{ prioridade_labels.get(p.prioridade, p.prioridade) }}</span>
+          <span class="{{ 'muted' if p.prioridade == 'NORMAL' else 'badge badge-' ~ p.prioridade|lower }}">{{ prioridade_labels.get(p.prioridade, p.prioridade) }}</span>
         </td>
         <td class="text-sm">
           {% if p.ultimo_responsavel_nome %}
@@ -130,7 +130,7 @@
         {% set cn = carga_nivel(a.total_abertos, a.total_atrasados, a.total_urgentes) %}
         <tr>
           <td>
-            <a href="/painel?responsavel_id={{ a.id }}"><strong>{{ a.nome_completo }}</strong></a>{% if a.papel == 'ADMIN' %} <span class="badge badge-info">ADM</span>{% endif %}
+            <a href="/painel?responsavel_id={{ a.id }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"><strong>{{ a.nome_completo }}</strong></a>{% if a.papel == 'ADMIN' %} <span class="muted text-sm">(ADM)</span>{% endif %}
             <div class="muted text-sm">Fila: {{ a.total_na_fila }} • Análise: {{ a.total_em_analise }} • Aguard.: {{ a.total_aguardando_retorno }}</div>
             <div class="load-bar"><div class="load-fill {{ cn.classe }}" style="width:{{ cn.pct }}%;"></div></div>
           </td>
@@ -147,7 +147,7 @@
             </form>
             {% else %}
               {% if a.disponibilidade == 'ATIVO' %}
-                <span class="badge badge-ok">Ativo</span>
+                Ativo
               {% else %}
                 <span class="badge badge-warn">{{ a.disponibilidade }}</span>
               {% endif %}
@@ -167,7 +167,10 @@
 
   <div class="card">
     <h2>
-      {% if q %}Resultados para "{{ q }}"{% elif responsavel_id_filtro %}Carteira do Analista{% else %}Prioridades e Processos em Andamento{% endif %}
+      {% if q %}Resultados para "{{ q }}"{% elif not responsavel_id_filtro %}Prioridades e Processos em Andamento{% endif %}
+      {% if responsavel_id_filtro %}
+        {% for analista in carga if analista.id == responsavel_id_filtro %}{{ ' · ' if q else '' }}{{ analista.nome_completo }}{% else %}Carteira do Analista{% endfor %}
+      {% endif %}
       ({{ processos_destaque|length }})
     </h2>
     <table>
@@ -188,22 +191,11 @@
               <span class="nup-code">{{ p.nup }}</span>
               <button type="button" class="btn-copy-nup" data-nup="{{ p.nup }}" title="Copiar NUP">Copiar</button>
               {% if p.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
-              <span class="badge badge-{{ p.prioridade|lower }}">{{ p.prioridade }}</span>
-              {% if p.origem_tipo %}<span class="badge badge-demanda-{{ p.origem_tipo|lower }}">{{ origem_tipo_labels.get(p.origem_tipo, p.origem_tipo) }}</span>{% endif %}
+              {% if p.prioridade != 'NORMAL' %}<span class="badge badge-{{ p.prioridade|lower }}">{{ p.prioridade }}</span>{% endif %}
               {% if p.foi_retorno %}<span class="badge badge-retorno">Retorno</span>{% endif %}
               {% if p.nivel_acesso in ('Restrito', 'Sigiloso') %}<span class="badge badge-restrito">{{ p.nivel_acesso }}</span>{% endif %}
             </div>
             <div><strong>{{ p.resumo_gabinete or p.assunto }}</strong></div>
-            {% if p.resumo_gabinete %}<div class="muted text-sm">Suite: {{ p.assunto }}</div>{% endif %}
-            {% if p.etiquetas %}
-            <div class="btn-row" style="margin:3px 0;">
-              {% for et in p.etiquetas %}
-              <span class="badge tag-badge" style="--tag-color:{{ et.cor }};">
-                {{ et.nome }}{% if et.nome|lower == 'outros' and p.etiqueta_outros_texto %}: {{ p.etiqueta_outros_texto }}{% endif %}
-              </span>
-              {% endfor %}
-            </div>
-            {% endif %}
             <div class="muted text-sm">{{ p.interessado or "—" }}</div>
           </td>
           <td>{{ p.responsavel_nome or "Não distribuído" }}</td>
@@ -211,7 +203,7 @@
             <div>{{ status_labels.get(p.status, p.status) }}</div>
             <div class="text-sm">
               {% if p.prazo %}
-                <span class="badge badge-{{ ph.classe }}">{{ ph.texto }}</span>
+                <span class="{{ 'muted' if ph.classe == 'normal' else 'badge badge-' ~ ph.classe }}">{{ ph.texto }}</span>
               {% else %}
                 <span class="muted">Sem prazo</span>
               {% endif %}

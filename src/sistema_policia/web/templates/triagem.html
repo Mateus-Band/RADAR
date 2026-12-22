@@ -218,7 +218,6 @@
           <strong>{{ item.nup }}</strong>
           {% if item.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
           {% if item.prioridade == 'URGENTE' %}<span class="badge badge-urgente">URGENTE</span>{% endif %}
-          {% if item.origem_tipo %}<span class="badge badge-demanda-{{ item.origem_tipo|lower }}">{{ origem_tipo_labels.get(item.origem_tipo, item.origem_tipo) }}</span>{% endif %}
           {% if item.foi_retorno %}<span class="badge badge-retorno">Retorno {{ item.qtd_entradas }}ª</span>{% endif %}
           {% if not item.resumo_gabinete %}<span class="badge badge-warn">Pendente de resumo</span>{% endif %}
         </div>
@@ -470,10 +469,10 @@
             {% for a in carga %}
             {% set cn = carga_nivel(a.total_abertos, a.total_atrasados, a.total_urgentes) %}
             <tr class="clicavel" data-analista-id="{{ a.id }}">
-              <td><button type="button" class="analista-nome">{{ a.nome_completo }}</button>{% if a.papel == 'ADMIN' %} <span class="badge badge-info">ADM</span>{% endif %}</td>
+              <td><button type="button" class="analista-nome">{{ a.nome_completo }}</button>{% if a.papel == 'ADMIN' %} <span class="muted text-sm">(ADM)</span>{% endif %}</td>
               <td>
                 {% if a.disponibilidade == 'ATIVO' %}
-                  <span class="badge badge-ok">Ativo</span>
+                  Ativo
                 {% else %}
                   <span class="badge badge-warn">{{ a.disponibilidade }}</span>
                 {% endif %}

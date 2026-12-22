@@ -8,13 +8,11 @@
       <button type="button" class="btn-copy-nup" data-nup="{{ proc.nup }}" title="Copiar NUP">Copiar NUP</button>
       {% if proc.eh_hc %}<span class="badge badge-hc">HC</span>{% endif %}
       <span class="badge badge-{{ proc.prioridade|lower }}">{{ prioridade_labels.get(proc.prioridade, proc.prioridade) }}</span>
-      {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">Demanda {{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% endif %}
       {% if proc.foi_retorno %}<span class="badge badge-retorno">Retorno ({{ proc.qtd_entradas }}ª entrada)</span>{% endif %}
       {% if proc.nivel_acesso in ('Restrito', 'Sigiloso') %}<span class="badge badge-restrito">{{ proc.nivel_acesso }}</span>{% endif %}
     </h1>
     {% if proc.resumo_gabinete %}
       <div><strong>{{ proc.resumo_gabinete }}</strong></div>
-      <div class="muted text-sm">Assunto Suite: {{ proc.assunto }}</div>
     {% else %}
       <div class="muted">{{ proc.assunto }}</div>
     {% endif %}
@@ -46,7 +44,7 @@
     <div class="page-header" style="margin-bottom:8px;">
       <h3>Documento do Suite</h3>
       {% if proc.arquivos %}
-      <span class="badge badge-info">PDF atual ({{ proc.arquivos[0].num_paginas }} pág.)</span>
+      <span class="muted text-sm">PDF atual ({{ proc.arquivos[0].num_paginas }} pág.){% if proc.arquivos[0].usou_ocr %} · OCR{% endif %}</span>
       {% endif %}
     </div>
     {% if arquivo_ativo_id %}
@@ -61,7 +59,7 @@
     <div class="card">
       <h3>Dados Catalogados</h3>
       <p><strong>Status atual:</strong> <span class="badge badge-info">{{ status_labels.get(proc.status, proc.status) }}</span>{% if proc.eh_hc %} <span class="badge badge-hc">HC — Habeas Corpus</span>{% endif %}</p>
-      <p><strong>Tipo de Demanda:</strong> {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">{{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% else %}<span class="muted">Não informado</span>{% endif %}</p>
+      <p><strong>Tipo de Demanda:</strong> {% if proc.origem_tipo %}<span class="badge badge-demanda-{{ proc.origem_tipo|lower }}">Demanda {{ origem_tipo_labels.get(proc.origem_tipo, proc.origem_tipo) }}</span>{% else %}<span class="muted">Não informado</span>{% endif %}</p>
       <p><strong>Responsável atual:</strong> {{ proc.responsavel_nome or "Aguardando distribuição" }}</p>
       {% if proc.historico_responsaveis %}
       <p>
