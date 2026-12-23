@@ -1,0 +1,14 @@
+services:
+  radar:
+    build: .
+    container_name: radar-pcce
+    restart: unless-stopped
+    ports:
+      - "${SISTEMA_PORT:-3000}:${SISTEMA_PORT:-3000}"
+    env_file:
+      - .env
+    environment:
+      SISTEMA_DATA_DIR: /app/data
+      SISTEMA_HOST: 0.0.0.0
+    volumes:
+      - ./data:/app/data
